@@ -1,0 +1,26 @@
+{
+ "package": {
+  "format": "laios-package/1",
+  "publisher": "Local AI OS",
+  "id": "skill-reply-in-user-language",
+  "name": "Reply in the user's language",
+  "version": "1.0.0",
+  "kind": "skill",
+  "category": "Writing",
+  "tags": [
+   "language"
+  ],
+  "description": "The agent answers in the language the task was written in, and keeps commands, code and product names unchanged.",
+  "contents": {
+   "skills": [
+    {
+     "id": "reply-in-user-language",
+     "name": "Reply in the user's language",
+     "description": "Final answers in the user's language.",
+     "instructions": "Write every final answer in the same language the user used for the task. Keep commands, code, file names, product names and error messages exactly as they are (do not translate them). Use short sentences and plain words."
+    }
+   ]
+  }
+ },
+ "sha256": "d487f35a45595f6b5df3099db7fd601cbf8ff7a10637bc63aa3288d54bf1cba1"
+}

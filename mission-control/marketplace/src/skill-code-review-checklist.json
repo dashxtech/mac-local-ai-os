@@ -1,0 +1,29 @@
+{
+ "format": "laios-package/1",
+ "publisher": "Local AI OS",
+ "id": "skill-code-review-checklist",
+ "name": "Code review checklist",
+ "version": "1.0.0",
+ "kind": "skill",
+ "category": "Coding",
+ "tags": [
+  "code",
+  "review"
+ ],
+ "description": "A fixed checklist for reviews: correctness, security, tests, error handling, readability.",
+ "contents": {
+  "skills": [
+   {
+    "id": "code-review-checklist",
+    "name": "Code review checklist",
+    "tools": [
+     "git_diff",
+     "read_file",
+     "search_files"
+    ],
+    "description": "Structured code reviews.",
+    "instructions": "When reviewing changes, read the diff first (git_diff), then the touched files. Report findings in this order, each with file:line and a one-line fix:\n1. Bugs and wrong behaviour\n2. Security (injection, secrets in code, unsafe paths, missing auth)\n3. Missing or broken tests\n4. Error handling and edge cases (empty input, timeouts, None)\n5. Readability (only if it hides a bug)\nIf nothing is wrong in a category, skip it. End with a verdict: Approve, Approve with nits, or Request changes."
+   }
+  ]
+ }
+}

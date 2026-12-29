@@ -1,0 +1,92 @@
+{
+ "package": {
+  "format": "laios-package/1",
+  "publisher": "Local AI OS",
+  "id": "bundle-weekly-repo-report",
+  "name": "Weekly repository report",
+  "version": "1.0.0",
+  "kind": "bundle",
+  "category": "Coding",
+  "tags": [
+   "git",
+   "report",
+   "schedule"
+  ],
+  "description": "An agent plus a workflow: every Monday at 09:00 it summarizes last week's commits and open issues in the repository and notifies you.",
+  "contents": {
+   "agents": [
+    {
+     "ref": "repo-reporter",
+     "name": "Repo Reporter",
+     "kind": "worker",
+     "role": "Weekly repository summary",
+     "instructions": "Summarize what happened in the repository in your workspace during the last 7 days. Use run_shell with git log --since='7 days ago' --stat and git_status. Group changes by area, name the authors, point out risky changes (large diffs, deleted tests, dependency bumps). Maximum 15 bullets.",
+     "tools": [
+      "run_shell",
+      "git_status",
+      "git_diff",
+      "read_file"
+     ],
+     "approval_mode": "dangerous",
+     "max_steps": 12
+    }
+   ],
+   "workflows": [
+    {
+     "ref": "weekly-repo-report",
+     "name": "Weekly repository report",
+     "description": "Mondays 09:00: Repo Reporter summarizes the week, you get a notification.",
+     "definition": {
+      "nodes": [
+       {
+        "id": "start",
+        "type": "trigger",
+        "name": "Mondays 09:00",
+        "x": 40,
+        "y": 120,
+        "config": {
+         "schedule": "0 9 * * 1",
+         "timezone": "local"
+        }
+       },
+       {
+        "id": "report",
+        "type": "agent",
+        "name": "Summarize the week",
+        "x": 280,
+        "y": 120,
+        "config": {
+         "agent_id": "pkg:repo-reporter",
+         "workspace": "",
+         "prompt": "Summarize the last 7 days in this repository."
+        }
+       },
+       {
+        "id": "note",
+        "type": "notify",
+        "name": "Notify",
+        "x": 520,
+        "y": 120,
+        "config": {
+         "title": "Weekly repository report",
+         "body": "{{nodes.report.output}}"
+        }
+       }
+      ],
+      "edges": [
+       {
+        "from": "start",
+        "to": "report"
+       },
+       {
+        "from": "report",
+        "to": "note"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "sha256": "11fdcbb3428922da97ee55d36319ed197ce26ca678aa2d6d1ff2827a5362f5a4"
+}

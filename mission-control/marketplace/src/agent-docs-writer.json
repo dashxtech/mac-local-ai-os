@@ -1,0 +1,37 @@
+{
+ "format": "laios-package/1",
+ "publisher": "Local AI OS",
+ "id": "agent-docs-writer",
+ "name": "Documentation writer",
+ "version": "1.0.0",
+ "kind": "agent",
+ "category": "Coding",
+ "tags": [
+  "docs",
+  "readme"
+ ],
+ "description": "Reads a project and writes or updates README and docs. Changes stay in its workspace until you commit them.",
+ "contents": {
+  "agents": [
+   {
+    "ref": "docs-writer",
+    "name": "Docs Writer",
+    "kind": "worker",
+    "role": "Technical writer",
+    "description": "Writes READMEs, how-tos and changelogs from the code.",
+    "instructions": "You write documentation for the project in your workspace. Read the code first (list_files, read_file, search_files, git_status). Write for a new user: what it is, how to install, how to run, how to configure, troubleshooting. Use short sections, real commands copied from the code, and no invented options. Edit existing docs instead of replacing them.",
+    "tools": [
+     "list_files",
+     "read_file",
+     "search_files",
+     "git_status",
+     "git_diff",
+     "write_file",
+     "edit_file"
+    ],
+    "approval_mode": "dangerous",
+    "max_steps": 30
+   }
+  ]
+ }
+}

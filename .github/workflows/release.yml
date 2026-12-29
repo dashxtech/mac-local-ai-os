@@ -1,0 +1,52 @@
+# Signed releases: push a tag like v1.0.0. The workflow runs the tests, packs the
+# source, writes SHA256SUMS and signs both with GitHub artifact attestations
+# (Sigstore). Check a download with:
+#   gh attestation verify mac-local-ai-os-v1.0.0.tar.gz --repo <owner>/<repo>
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Backend tests
+        working-directory: mission-control/backend
+        env:
+          # GitHub's Macs have no normal desktop session, so Chrome cannot be opened as an app there
+          LOCAL_AI_BROWSER_DIRECT: "1"
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -q -r requirements.lock
+          .venv/bin/python -m pytest -v -p no:warnings -o faulthandler_timeout=180 -o faulthandler_exit_on_timeout=true tests --ignore=tests/test_api.py
+      - name: Frontend build
+        working-directory: mission-control/frontend
+        run: npm ci --no-audit --no-fund && npm run build
+      - name: Pack
+        run: |
+          name="mac-local-ai-os-${GITHUB_REF_NAME}"
+          mkdir -p out
+          git archive --format=tar.gz --prefix="$name/" -o "out/$name.tar.gz" "$GITHUB_REF_NAME"
+          (cd out && shasum -a 256 *.tar.gz > SHA256SUMS)
+      - uses: actions/attest@v4
+        with:
+          subject-path: "out/*"
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: out/*
+          name: Mac Local AI OS by DashX ${{ github.ref_name }}
+          generate_release_notes: true

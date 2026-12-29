@@ -1,0 +1,189 @@
+#!/bin/zsh
+# laios: control Mac Local AI OS from Terminal.
+#
+#   laios status     is it running, engines, readiness
+#   laios start | stop | restart   (restart also rebuilds the UI if its code changed)
+#   laios logs       follow the log
+#   laios open       open the app in the browser
+#   laios update     get the newest version and restart
+#   laios extras     optional components (voices, speech, Linux sandbox): list | install [recommended|id,id]
+#   laios version
+set -euo pipefail
+self="${0:A}"
+here="${self:h:h}"                                   # mission-control/
+URL="http://127.0.0.1:8090"
+LABEL="com.dashx.mac-local-ai-os"
+PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+LOGS="$HOME/Library/Logs/MacLocalAIOS"
+KEYFILE="${LOCAL_AI_CONFIG_DIR:-$HOME/.config/local-ai}/mission-control-admin-key"
+PY="$here/backend/.venv/bin/python"
+
+ok() { print -P "%F{green}●%f $1"; }
+bad() { print -P "%F{red}●%f $1"; }
+warn() { print -P "%F{yellow}●%f $1"; }
+
+api() {
+  local key=""
+  [[ -r "$KEYFILE" ]] && key="$(<"$KEYFILE")"
+  curl -fsS --max-time 8 -H "Authorization: Bearer $key" "$URL/api/v1$1"
+}
+apost() {
+  local key=""
+  [[ -r "$KEYFILE" ]] && key="$(<"$KEYFILE")"
+  curl -fsS --max-time 20 -X POST -H "Authorization: Bearer $key" -H "Content-Type: application/json" -d "$2" "$URL/api/v1$1"
+}
+service_loaded() { launchctl print "gui/$(id -u)/$LABEL" >/dev/null 2>&1; }
+
+cmd_status() {
+  local h
+  if h="$(curl -fsS --max-time 4 "$URL/api/v1/health" 2>/dev/null)"; then
+    ok "Running at $URL ($(print -r -- "$h" | "$PY" -c 'import json,sys; d=json.load(sys.stdin); print("version", d["version"], "·", "background service" if d["mode"]=="service" else "started from Terminal")'))"
+  else
+    bad "Not running. Start it with: laios start"
+    if service_loaded; then
+      warn "The login item is registered but the app does not answer; see: laios logs"
+      if tail -n 60 "$LOGS/backend-error.log" "$LOGS/backend.log" 2>/dev/null | grep -q "Operation not permitted"; then
+        warn "macOS blocks the background app from this folder. Allow these in System Settings > Privacy & Security > Full Disk Access, then run: laios restart"
+        print "    ${PY:A}   (or run zsh install.sh again: it opens the right places for you)"
+      fi
+    fi
+    return 1
+  fi
+  service_loaded && ok "Starts after login" || warn "Does not start after login (laios start turns it on)"
+  api /engines 2>/dev/null | "$PY" -c '
+import json, sys
+d = json.load(sys.stdin)
+for e in d["engines"]:
+    mark = "\033[32m●\033[0m" if e["reachable"] else "\033[31m●\033[0m"
+    agents = " · agents use it" if d["agents_engine"] == e["id"] else ""
+    name, kind, n = e["name"], e["kind_name"], len(e["models"])
+    print(f"{mark} {name} ({kind}): {n} models{agents}")
+if d["splash"]["profiles"]:
+    print("\033[32m●\033[0m Splash: " + str(d["splash"]["profiles"]) + " profiles")
+' || warn "Engines: could not read (sign in once in the app)"
+  api /system/readiness 2>/dev/null | "$PY" -c '
+import json, sys
+d = json.load(sys.stdin)
+bad = [c for c in d.get("checks", []) if not c.get("ok") and c.get("level") == "required"]
+print(("\033[32m●\033[0m Ready for daily use" if not bad else "\033[33m●\033[0m Needs attention: " + ", ".join(c["title"] for c in bad)))
+' || true
+}
+
+rebuild_ui() {
+  local fe="$here/frontend" npm
+  [[ -f "$fe/package.json" ]] || return 0
+  if [[ -f "$fe/dist/index.html" ]] && [[ -z "$(find "$fe/src" "$fe/index.html" "$fe/package-lock.json" -newer "$fe/dist/index.html" -print -quit 2>/dev/null)" ]]; then
+    return 0
+  fi
+  npm="$(command -v npm || true)"
+  [[ -z "$npm" && -x /opt/homebrew/bin/npm ]] && npm=/opt/homebrew/bin/npm
+  [[ -z "$npm" && -x /usr/local/bin/npm ]] && npm=/usr/local/bin/npm
+  if [[ -z "$npm" ]]; then warn "The UI code changed but npm was not found, so the UI was not rebuilt."; return 0; fi
+  print "Rebuilding the UI..."
+  (cd "$fe" && PATH="${npm:h}:$PATH" && { [[ -d node_modules ]] || "$npm" install --no-audit --no-fund --loglevel=error; } \
+    && "$npm" run build --loglevel=error >/dev/null 2>&1) && ok "UI rebuilt" || bad "UI build failed (run: cd \"$fe\" && npm run build)"
+}
+
+cmd_start() {
+  if [[ -f "$PLIST" ]]; then
+    # right after a stop launchd may still be unloading it: try a few times
+    local i
+    for i in {1..10}; do
+      if service_loaded; then launchctl kickstart "gui/$(id -u)/$LABEL" 2>/dev/null || true; break; fi
+      launchctl bootstrap "gui/$(id -u)" "$PLIST" 2>/dev/null && break
+      sleep 1
+    done
+  else
+    (cd "$here/backend" && "$PY" -c "from app.system import launchagent; launchagent.install()")
+  fi
+  for i in {1..60}; do curl -fsS "$URL/api/v1/health" >/dev/null 2>&1 && break; sleep 1; done
+  cmd_status
+}
+
+cmd_stop() {
+  launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null && ok "Stopped (starts again at the next login; Settings > Startup turns that off)" \
+    || warn "It was not running as a background service. If it runs in a Terminal window, press Ctrl+C there."
+}
+
+extras_list() {
+  api /extras | "$PY" -c '
+import json, sys
+d = json.load(sys.stdin)
+for n, i in enumerate(d["items"], 1):
+    mark = "\033[32m✓\033[0m" if i["installed"] else ("\033[36m…\033[0m" if i["running"] else ("○" if i["supported"] else "\033[33m!\033[0m"))
+    rec = " (recommended)" if i["recommended"] and not i["installed"] else ""
+    print("  %s %d. %s%s - %s" % (mark, n, i["title"], rec, i["size"]))
+    print("       " + i["about"])
+    if i.get("needs") and not i["installed"]:
+        print("       \033[33m" + i["needs"] + "\033[0m")
+'
+}
+
+extras_install() {
+  local want="${1:-recommended}" ids
+  ids="$(print -r -- "$want" | "$PY" -c '
+import json, sys
+names = ["voice_input", "natural_voice", "sandbox", "browser"]
+out = []
+for w in sys.stdin.read().replace(",", " ").split():
+    if w.isdigit() and 1 <= int(w) <= len(names):
+        out.append(names[int(w) - 1])
+    elif w in names or w == "recommended":
+        out.append(w)
+print(json.dumps({"ids": out or ["recommended"]}))
+')"
+  apost /extras/install "$ids" >/dev/null || { bad "Could not start the installation (is the app running? laios status)"; return 1; }
+  print "Installing in the background of the app. You can close this window; it keeps going."
+  local last="" line
+  while true; do
+    line="$(api /extras 2>/dev/null | "$PY" -c '
+import json, sys
+d = json.load(sys.stdin); q = d["queue"]
+items = {i["id"]: i for i in d["items"]}
+if q["running"]:
+    cur = items.get(q["current"] or "", {})
+    print("RUN " + (cur.get("title", "") + ": " + (cur.get("step") or "working")))
+else:
+    done = ", ".join(items[i]["title"] for i in q["done"]) or "nothing"
+    failed = "; ".join(items[i]["title"] + ": " + str(e) for i, e in q["failed"].items())
+    print("END " + done + (" | FAILED " + failed if failed else ""))
+' 2>/dev/null)" || line="RUN waiting for the app"
+    if [[ "$line" == END* ]]; then
+      line="${line#END }"
+      ok "Ready: ${line%% | FAILED*}"
+      [[ "$line" == *"| FAILED"* ]] && warn "Not installed: ${line#*| FAILED }"
+      return 0
+    fi
+    [[ "$line" != "$last" ]] && print "  … ${line#RUN }"
+    last="$line"
+    sleep 4
+  done
+}
+
+case "${1:-status}" in
+  status) cmd_status ;;
+  start) cmd_start ;;
+  stop) cmd_stop ;;
+  restart)
+    rebuild_ui
+    if service_loaded; then
+      launchctl kickstart -k "gui/$(id -u)/$LABEL"
+      sleep 2
+      for i in {1..60}; do curl -fsS "$URL/api/v1/health" >/dev/null 2>&1 && break; sleep 1; done
+      cmd_status
+    else
+      cmd_start
+    fi ;;
+  logs) tail -n 80 -F "$LOGS/backend.log" "$LOGS/backend-error.log" ;;
+  open) open "$URL" ;;
+  update) git -C "${here:h}" pull --ff-only && chmod +x "$here"/scripts/laios "$here"/scripts/*.sh && zsh "$here/scripts/install.sh" && { service_loaded && launchctl kickstart -k "gui/$(id -u)/$LABEL"; cmd_status; } ;;
+  extras)
+    case "${2:-list}" in
+      list) extras_list ;;
+      install) extras_install "${3:-recommended}" ;;
+      *) print "Use: laios extras list | laios extras install [recommended|1,2|voice_input,natural_voice,sandbox,browser]"; exit 1 ;;
+    esac ;;
+  version) cat "$here/VERSION" ;;
+  help|-h|--help) sed -n '2,11p' "$self" | sed 's/^# \{0,1\}//' ;;
+  *) print "Unknown command: $1"; sed -n '2,11p' "$self" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

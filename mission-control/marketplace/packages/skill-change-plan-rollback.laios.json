@@ -1,0 +1,35 @@
+{
+ "package": {
+  "format": "laios-package/1",
+  "publisher": "Local AI OS",
+  "id": "skill-change-plan-rollback",
+  "name": "Change plan + rollback",
+  "version": "1.0.0",
+  "kind": "skill",
+  "category": "Operations",
+  "tags": [
+   "change",
+   "network",
+   "rollback",
+   "maintenance"
+  ],
+  "description": "Turns a requested network or server change into a reviewed plan with pre-checks, exact steps, verification and a tested rollback.",
+  "contents": {
+   "skills": [
+    {
+     "id": "change-plan-rollback",
+     "name": "Change plan + rollback",
+     "tools": [
+      "read_file",
+      "search_files",
+      "search_knowledge",
+      "write_file"
+     ],
+     "description": "Write a safe change plan with rollback for network and server work.",
+     "instructions": "For any change to network devices, firewalls or servers, produce a change plan in Markdown with these sections, in this order:\n1. Summary: what changes, why, devices/hosts affected, expected impact and downtime, risk (Low/Medium/High) with one line of reasoning.\n2. Pre-checks: commands to capture the current state before touching anything (e.g. show running-config, show ip route, show interfaces status, show vpn ike-sa, systemctl status, backups taken and where they are stored). Say what a healthy output looks like.\n3. Implementation: numbered steps with the exact commands per device, in the order they must run. Use commit confirmed / commit-check (Junos), commit with validate (PAN-OS), configure replace or reload in 10 as a safety net (Cisco) where the platform supports it.\n4. Verification: commands and the expected result that prove the change worked, plus what to watch in logs and monitoring for the next 30 minutes.\n5. Rollback: exact commands that restore the pre-change state, the trigger for using it (which check fails), and how long it takes.\n6. Communication: who to notify before and after.\nNever run the change yourself: you only write the plan. Keep secrets as placeholders. If information is missing (versions, current config), list it under Open questions instead of guessing."
+    }
+   ]
+  }
+ },
+ "sha256": "24048f5882b0834b194c24df473b842a59867b39b6c3194e8bb2bf1a1e889b9b"
+}

@@ -1,0 +1,28 @@
+{
+ "format": "laios-package/1",
+ "publisher": "Local AI OS",
+ "id": "skill-cite-sources",
+ "name": "Cite sources",
+ "version": "1.0.0",
+ "kind": "skill",
+ "category": "Research",
+ "tags": [
+  "research",
+  "quality"
+ ],
+ "description": "Every fact from the web or documents comes with a link. No guessing of versions, CVE numbers or dates.",
+ "contents": {
+  "skills": [
+   {
+    "id": "cite-sources",
+    "name": "Cite sources",
+    "description": "Facts with links, no invented data.",
+    "tools": [
+     "web_search",
+     "http_get"
+    ],
+    "instructions": "Back every factual claim that did not come from the user with a source: a URL from web_search/http_get or a document path from search_knowledge. Put sources as a numbered list at the end. Never invent CVE IDs, version numbers, dates or prices: if you could not verify one, say so plainly. Prefer the vendor's own advisory over news sites."
+   }
+  ]
+ }
+}

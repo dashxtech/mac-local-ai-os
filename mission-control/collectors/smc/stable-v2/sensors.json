@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "source": "AppleSMC",
+  "hardware_model": "Mac17,14",
+  "poll_interval_seconds": 2,
+  "timeout_seconds": 2,
+  "groups": [
+    {
+      "id": "cpu_temperature",
+      "label": "CPU Temperature (Estimated)",
+      "keys": [
+        "Tp0C",
+        "Tp00",
+        "Tp0m"
+      ],
+      "unit": "celsius",
+      "aggregation": "max",
+      "confidence": "probable"
+    },
+    {
+      "id": "gpu_temperature",
+      "label": "GPU Temperature (Estimated)",
+      "keys": [
+        "Tg5h",
+        "Tg5L",
+        "Tg7L"
+      ],
+      "unit": "celsius",
+      "aggregation": "max",
+      "confidence": "probable"
+    },
+    {
+      "id": "ai_thermal_zone",
+      "label": "AI Thermal Zone",
+      "keys": [
+        "TUD2",
+        "TRD1"
+      ],
+      "unit": "celsius",
+      "aggregation": "max",
+      "confidence": "experimental"
+    },
+    {
+      "id": "memory_temperature",
+      "label": "Memory Temperature (Estimated)",
+      "keys": [
+        "Tm00"
+      ],
+      "unit": "celsius",
+      "aggregation": "single",
+      "confidence": "experimental"
+    },
+    {
+      "id": "soc_temperature",
+      "label": "SoC Temperature (Estimated)",
+      "keys": [
+        "Ts00"
+      ],
+      "unit": "celsius",
+      "aggregation": "single",
+      "confidence": "experimental"
+    },
+    {
+      "id": "thermal_zone",
+      "label": "Thermal Zone TCMb",
+      "keys": [
+        "TCMb"
+      ],
+      "unit": "celsius",
+      "aggregation": "single",
+      "confidence": "experimental"
+    },
+    {
+      "id": "storage_temperature",
+      "label": "Storage Temperature (Estimated)",
+      "keys": [
+        "TH0a"
+      ],
+      "unit": "celsius",
+      "aggregation": "single",
+      "confidence": "experimental"
+    },
+    {
+      "id": "fan_0",
+      "label": "Fan 0",
+      "keys": [
+        "F0Ac"
+      ],
+      "unit": "rpm",
+      "aggregation": "single",
+      "confidence": "verified"
+    },
+    {
+      "id": "fan_1",
+      "label": "Fan 1",
+      "keys": [
+        "F1Ac"
+      ],
+      "unit": "rpm",
+      "aggregation": "single",
+      "confidence": "verified"
+    }
+  ]
+}

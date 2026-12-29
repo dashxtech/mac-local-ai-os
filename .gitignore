@@ -1,0 +1,36 @@
+# Runtime data, secrets and local backups (never commit)
+backups/
+open-webui/data/
+mission-control/data/
+mission-control/backend/backups/
+mission-control/frontend/ui-backups/
+*.sqlite3
+*.sqlite3-*
+*.db
+*.jsonl
+*.key
+*api-key*
+.env
+.env.*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# macOS
+.DS_Store
+
+# Runtime artefacts
+.supervisor.lock
+*.log
+
+# Old copies kept while editing (moved to old-copies/, never published)
+old-copies/
+*.pre-*
+*.backup-*

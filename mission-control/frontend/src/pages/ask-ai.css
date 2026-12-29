@@ -1,0 +1,81 @@
+.ask-markdown {
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.ask-markdown p {
+  margin: 0 0 0.85em;
+}
+
+.ask-markdown h1,
+.ask-markdown h2,
+.ask-markdown h3,
+.ask-markdown h4 {
+  font-weight: 650;
+  margin: 1.2em 0 0.6em;
+}
+
+.ask-markdown h1 { font-size: 1.5em; }
+.ask-markdown h2 { font-size: 1.3em; }
+.ask-markdown h3 { font-size: 1.15em; }
+
+.ask-markdown ul,
+.ask-markdown ol {
+  padding-left: 1.6em;
+  margin: 0.75em 0;
+}
+
+.ask-markdown ul { list-style: disc; }
+.ask-markdown ol { list-style: decimal; }
+
+.ask-markdown li {
+  margin: 0.3em 0;
+}
+
+.ask-markdown pre {
+  overflow-x: auto;
+  background: #0d1117;
+  color: #c9d1d9;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  padding: 14px;
+  margin: 1em 0;
+  font-size: 12px;
+}
+
+.ask-markdown :not(pre) > code {
+  background: rgba(129, 140, 248, 0.12);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+.ask-markdown table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1em 0;
+}
+
+.ask-markdown th,
+.ask-markdown td {
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.ask-markdown th {
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.ask-markdown blockquote {
+  border-left: 3px solid #818cf8;
+  padding-left: 14px;
+  margin: 1em 0;
+}
+
+.ask-markdown hr {
+  border: 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+  margin: 1.5em 0;
+}

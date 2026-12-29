@@ -1,0 +1,442 @@
+{
+ "version": 1,
+ "updated": "2026-12-21",
+ "categories": ["Productivity", "Coding", "Data & Analytics", "Design", "Documents", "Research", "Automation", "Other"],
+ "apps": [
+  {"id": "notion", "name": "Notion", "vendor": "Notion", "category": "Productivity", "color": "#e5e5e5",
+   "summary": "Search, read and update pages and databases in your Notion workspace.",
+   "homepage": "https://www.notion.com", "docs": "https://developers.notion.com/docs/mcp",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Notion", "transport": "http", "url": "https://mcp.notion.com/mcp", "auth": "oauth"},
+    {"id": "token", "label": "Integration token", "transport": "stdio", "command": "npx", "args": ["-y", "@notionhq/notion-mcp-server"],
+     "auth": "token", "secret_env": "NOTION_TOKEN", "secret_label": "Internal integration secret", "secret_hint": "ntn_…",
+     "secret_url": "https://www.notion.so/profile/integrations", "requires": ["node"]},
+    {"id": "builtin", "label": "Read-only token (built in)", "transport": "builtin", "builtin": "notion"}
+   ]},
+  {"id": "linear", "name": "Linear", "vendor": "Linear", "category": "Productivity", "color": "#5e6ad2",
+   "summary": "Find, create and update issues, projects and comments in Linear.",
+   "homepage": "https://linear.app", "docs": "https://linear.app/docs/mcp",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Linear", "transport": "http", "url": "https://mcp.linear.app/mcp", "auth": "oauth"},
+    {"id": "token", "label": "API key", "transport": "http", "url": "https://mcp.linear.app/mcp", "auth": "token",
+     "secret_label": "Linear API key (a Read-only key keeps it read-only)", "secret_hint": "lin_api_…",
+     "secret_url": "https://linear.app/settings/account/security"}
+   ]},
+  {"id": "atlassian", "name": "Jira & Confluence", "vendor": "Atlassian", "category": "Productivity", "color": "#2684ff",
+   "summary": "Search and update Jira issues and Confluence pages of your Atlassian Cloud site.",
+   "homepage": "https://www.atlassian.com", "docs": "https://support.atlassian.com/atlassian-rovo-mcp-server/",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Atlassian", "transport": "http", "url": "https://mcp.atlassian.com/v1/mcp", "auth": "oauth"}
+   ]},
+  {"id": "asana", "name": "Asana", "vendor": "Asana", "category": "Productivity", "color": "#f06a6a",
+   "summary": "Read and manage tasks, projects and goals in Asana.",
+   "homepage": "https://asana.com", "docs": "https://developers.asana.com/docs/connecting-mcp-clients-to-asanas-v2-server",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with your Asana MCP app", "transport": "http", "url": "https://mcp.asana.com/v2/mcp", "auth": "oauth_client",
+     "client_help": "Asana needs your own MCP app: create one in the Asana developer console, add the redirect address shown here, then paste its client ID and secret.",
+     "client_url": "https://app.asana.com/0/my-apps"}
+   ]},
+  {"id": "monday", "name": "monday.com", "vendor": "monday.com", "category": "Productivity", "color": "#ff3d57",
+   "summary": "Read and update boards, items and updates on monday.com.",
+   "homepage": "https://monday.com", "docs": "https://developer.monday.com/api-reference/docs/integrate-with-monday-mcp",
+   "methods": [
+    {"id": "token", "label": "Personal API token", "transport": "http", "url": "https://mcp.monday.com/mcp", "auth": "token",
+     "secret_label": "monday.com API token", "secret_hint": "eyJhbGciOi…",
+     "secret_url": "https://support.monday.com/hc/en-us/articles/360005144659"}
+   ]},
+  {"id": "clickup", "name": "ClickUp", "vendor": "ClickUp", "category": "Productivity", "color": "#7b68ee",
+   "summary": "Search tasks and docs, create tasks and track time in ClickUp.",
+   "homepage": "https://clickup.com", "docs": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with ClickUp", "transport": "http", "url": "https://mcp.clickup.com/mcp", "auth": "oauth"}
+   ]},
+  {"id": "todoist", "name": "Todoist", "vendor": "Doist", "category": "Productivity", "color": "#e44332",
+   "summary": "Read your tasks and projects, add tasks and complete them in Todoist.",
+   "homepage": "https://todoist.com", "docs": "https://github.com/Doist/todoist-ai",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Todoist", "transport": "http", "url": "https://ai.todoist.net/mcp", "auth": "oauth"},
+    {"id": "token", "label": "API token", "transport": "stdio", "command": "npx", "args": ["-y", "@doist/todoist-ai"],
+     "auth": "token", "secret_env": "TODOIST_API_KEY", "secret_label": "Todoist API token", "secret_hint": "0123abcd…",
+     "secret_url": "https://app.todoist.com/app/settings/integrations/developer", "requires": ["node"]}
+   ]},
+  {"id": "gmail", "name": "Gmail", "vendor": "Google", "category": "Productivity", "color": "#ea4335",
+   "summary": "Search and read your mail and prepare drafts with Google's official Gmail MCP server.",
+   "homepage": "https://mail.google.com", "docs": "https://developers.google.com/workspace/guides/configure-mcp-servers",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Google", "transport": "http", "url": "https://gmailmcp.googleapis.com/mcp/v1", "auth": "oauth_client",
+     "scopes": ["https://www.googleapis.com/auth/gmail.readonly", "https://www.googleapis.com/auth/gmail.compose"],
+     "auth_params": {"access_type": "offline", "prompt": "consent"},
+     "client_help": "Google needs your own OAuth client: open Personal mode onboarding in Google Cloud, create a Web application client, add the redirect address shown here and keep “Use this client for an AI-powered agent” on. One client works for every Google app.",
+     "client_url": "https://developers.google.com/workspace/guides/configure-mcp-servers", "client_group": "google"}
+   ]},
+  {"id": "google-calendar", "name": "Google Calendar", "vendor": "Google", "category": "Productivity", "color": "#4285f4",
+   "summary": "See your calendars, free time and events, and add events with Google's official server.",
+   "homepage": "https://calendar.google.com", "docs": "https://developers.google.com/workspace/guides/configure-mcp-servers",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Google", "transport": "http", "url": "https://calendarmcp.googleapis.com/mcp/v1", "auth": "oauth_client",
+     "scopes": ["https://www.googleapis.com/auth/calendar.calendarlist.readonly", "https://www.googleapis.com/auth/calendar.events.freebusy",
+                "https://www.googleapis.com/auth/calendar.events.readonly", "https://www.googleapis.com/auth/calendar.events"],
+     "auth_params": {"access_type": "offline", "prompt": "consent"},
+     "client_help": "Google needs your own OAuth client: open Personal mode onboarding in Google Cloud, create a Web application client, add the redirect address shown here and keep “Use this client for an AI-powered agent” on. One client works for every Google app.",
+     "client_url": "https://developers.google.com/workspace/guides/configure-mcp-servers", "client_group": "google"}
+   ]},
+  {"id": "slack", "name": "Slack", "vendor": "Slack", "category": "Productivity", "color": "#e01e5a",
+   "summary": "Post messages to a Slack channel after your OK. Slack's own MCP server only accepts approved partner apps, so this uses an incoming webhook.",
+   "homepage": "https://slack.com", "docs": "https://api.slack.com/messaging/webhooks",
+   "methods": [
+    {"id": "webhook", "label": "Incoming webhook (built in)", "transport": "builtin", "builtin": "slack"}
+   ]},
+  {"id": "email-imap", "name": "Email inbox (IMAP)", "vendor": "Built in", "category": "Productivity", "color": "#38bdf8",
+   "summary": "Read the newest or unread emails of one mailbox, read-only. Replies stay drafts.",
+   "homepage": "", "docs": "",
+   "methods": [
+    {"id": "builtin", "label": "App password (built in)", "transport": "builtin", "builtin": "imap"}
+   ]},
+  {"id": "intercom", "name": "Intercom", "vendor": "Intercom", "category": "Productivity", "color": "#1f8ded",
+   "summary": "Search conversations, tickets and contacts in Intercom.",
+   "homepage": "https://www.intercom.com", "docs": "https://developers.intercom.com/docs/guides/mcp",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Intercom", "transport": "http", "url": "https://mcp.intercom.com/mcp", "auth": "oauth"}
+   ]},
+
+  {"id": "github", "name": "GitHub", "vendor": "GitHub", "category": "Coding", "color": "#d1d5db",
+   "summary": "Repositories, issues, pull requests, Actions and code search through GitHub's official server.",
+   "homepage": "https://github.com", "docs": "https://github.com/github/github-mcp-server",
+   "methods": [
+    {"id": "token", "label": "Personal access token", "transport": "http", "url": "https://api.githubcopilot.com/mcp/", "auth": "token",
+     "secret_label": "Fine-grained personal access token (read-only scopes keep it read-only)", "secret_hint": "github_pat_…",
+     "secret_url": "https://github.com/settings/personal-access-tokens/new"},
+    {"id": "builtin", "label": "Read-only token (built in)", "transport": "builtin", "builtin": "github"}
+   ]},
+  {"id": "gitlab", "name": "GitLab", "vendor": "GitLab", "category": "Coding", "color": "#fc6d26",
+   "summary": "Issues, merge requests, pipelines and search on GitLab.com.",
+   "homepage": "https://gitlab.com", "docs": "https://docs.gitlab.com/user/model_context_protocol/mcp_server/",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with GitLab", "transport": "http", "url": "https://gitlab.com/api/v4/mcp", "auth": "oauth", "scopes": ["mcp"]}
+   ]},
+  {"id": "sentry", "name": "Sentry", "vendor": "Sentry", "category": "Coding", "color": "#a78bfa",
+   "summary": "Look up errors, issues, traces and releases in Sentry.",
+   "homepage": "https://sentry.io", "docs": "https://docs.sentry.io/product/sentry-mcp/",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Sentry", "transport": "http", "url": "https://mcp.sentry.dev/mcp", "auth": "oauth"},
+    {"id": "token", "label": "Auth token", "transport": "stdio", "command": "npx", "args": ["-y", "@sentry/mcp-server"],
+     "auth": "token", "secret_env": "SENTRY_ACCESS_TOKEN", "secret_label": "Sentry user auth token", "secret_hint": "sntryu_…",
+     "secret_url": "https://sentry.io/settings/account/api/auth-tokens/", "requires": ["node"]}
+   ]},
+  {"id": "supabase", "name": "Supabase", "vendor": "Supabase", "category": "Coding", "color": "#3ecf8e",
+   "summary": "Query tables, read logs and manage your Supabase projects.",
+   "homepage": "https://supabase.com", "docs": "https://supabase.com/docs/guides/getting-started/mcp",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Supabase", "transport": "http", "url": "https://mcp.supabase.com/mcp?read_only=true", "auth": "oauth",
+     "note": "Starts in read-only mode."},
+    {"id": "token", "label": "Access token (read-only)", "transport": "stdio", "command": "npx", "args": ["-y", "@supabase/mcp-server-supabase", "--read-only"],
+     "auth": "token", "secret_env": "SUPABASE_ACCESS_TOKEN", "secret_label": "Supabase personal access token", "secret_hint": "sbp_…",
+     "secret_url": "https://supabase.com/dashboard/account/tokens", "requires": ["node"]}
+   ]},
+  {"id": "neon", "name": "Neon", "vendor": "Neon", "category": "Coding", "color": "#00e599",
+   "summary": "Manage Neon Postgres projects and branches and run SQL.",
+   "homepage": "https://neon.com", "docs": "https://neon.com/docs/ai/neon-mcp-server",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Neon", "transport": "http", "url": "https://mcp.neon.tech/mcp", "auth": "oauth"},
+    {"id": "token", "label": "API key", "transport": "http", "url": "https://mcp.neon.tech/mcp", "auth": "token",
+     "secret_label": "Neon API key", "secret_hint": "napi_…", "secret_url": "https://console.neon.tech/app/settings/api-keys"}
+   ]},
+  {"id": "netlify", "name": "Netlify", "vendor": "Netlify", "category": "Coding", "color": "#32e6e2",
+   "summary": "Create, deploy and manage Netlify sites.",
+   "homepage": "https://www.netlify.com", "docs": "https://docs.netlify.com/build/build-with-ai/netlify-mcp-server/",
+   "methods": [
+    {"id": "token", "label": "Personal access token", "transport": "stdio", "command": "npx", "args": ["-y", "@netlify/mcp"],
+     "auth": "token", "secret_env": "NETLIFY_PERSONAL_ACCESS_TOKEN", "secret_label": "Netlify personal access token", "secret_hint": "nfp_…",
+     "secret_url": "https://app.netlify.com/user/applications#personal-access-tokens", "requires": ["node"]}
+   ]},
+  {"id": "heroku", "name": "Heroku", "vendor": "Heroku", "category": "Coding", "color": "#a78bfa",
+   "summary": "List apps, read logs, scale dynos and manage add-ons on Heroku.",
+   "homepage": "https://www.heroku.com", "docs": "https://github.com/heroku/heroku-mcp-server",
+   "methods": [
+    {"id": "token", "label": "API key", "transport": "stdio", "command": "npx", "args": ["-y", "@heroku/mcp-server"],
+     "auth": "token", "secret_env": "HEROKU_API_KEY", "secret_label": "Heroku API key", "secret_hint": "HRKU-…",
+     "secret_url": "https://dashboard.heroku.com/account", "requires": ["node"]}
+   ]},
+  {"id": "context7", "name": "Context7", "vendor": "Upstash", "category": "Coding", "color": "#10b981",
+   "summary": "Up-to-date documentation and code examples for thousands of libraries. No account needed.",
+   "homepage": "https://context7.com", "docs": "https://github.com/upstash/context7",
+   "methods": [
+    {"id": "none", "label": "Connect (free)", "transport": "http", "url": "https://mcp.context7.com/mcp", "auth": "none"}
+   ]},
+  {"id": "deepwiki", "name": "DeepWiki", "vendor": "Cognition", "category": "Coding", "color": "#60a5fa",
+   "summary": "Ask questions about any public GitHub repository and read its generated wiki. No account needed.",
+   "homepage": "https://deepwiki.com", "docs": "https://docs.devin.ai/work-with-devin/deepwiki-mcp",
+   "methods": [
+    {"id": "none", "label": "Connect (free)", "transport": "http", "url": "https://mcp.deepwiki.com/mcp", "auth": "none"}
+   ]},
+  {"id": "cloudflare-docs", "name": "Cloudflare Docs", "vendor": "Cloudflare", "category": "Coding", "color": "#f38020",
+   "summary": "Search Cloudflare's developer documentation. No account needed.",
+   "homepage": "https://developers.cloudflare.com", "docs": "https://github.com/cloudflare/mcp-server-cloudflare",
+   "methods": [
+    {"id": "none", "label": "Connect (free)", "transport": "http", "url": "https://docs.mcp.cloudflare.com/mcp", "auth": "none"}
+   ]},
+  {"id": "shopify-dev", "name": "Shopify Dev", "vendor": "Shopify", "category": "Coding", "color": "#95bf47",
+   "summary": "Search Shopify developer docs and GraphQL schemas while building apps and themes.",
+   "homepage": "https://shopify.dev", "docs": "https://shopify.dev/docs/apps/build/devmcp",
+   "methods": [
+    {"id": "none", "label": "Install", "transport": "stdio", "command": "npx", "args": ["-y", "@shopify/dev-mcp@latest"], "auth": "none", "requires": ["node"]}
+   ]},
+  {"id": "playwright", "name": "Playwright Browser", "vendor": "Microsoft", "category": "Coding", "color": "#2ead33",
+   "summary": "Let an agent open web pages, click, type and take snapshots in a real browser on this Mac.",
+   "homepage": "https://playwright.dev", "docs": "https://github.com/microsoft/playwright-mcp",
+   "methods": [
+    {"id": "none", "label": "Install", "transport": "stdio", "command": "npx", "args": ["-y", "@playwright/mcp@latest"], "auth": "none", "requires": ["node"]}
+   ]},
+  {"id": "git", "name": "Git Repository", "vendor": "MCP reference servers", "category": "Coding", "color": "#f05033",
+   "summary": "Read history, diffs and branches of one Git repository on this Mac.",
+   "homepage": "https://git-scm.com", "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/git",
+   "methods": [
+    {"id": "none", "label": "Pick a repository", "transport": "stdio", "command": "uvx", "args": ["mcp-server-git", "--repository", "{folder}"], "auth": "none",
+     "inputs": [{"key": "folder", "label": "Repository folder", "hint": "~/Projects/my-app", "kind": "folder"}], "requires": ["uv"]}
+   ]},
+
+  {"id": "posthog", "name": "PostHog", "vendor": "PostHog", "category": "Data & Analytics", "color": "#f9bd2b",
+   "summary": "Query product analytics, insights, feature flags and errors in PostHog.",
+   "homepage": "https://posthog.com", "docs": "https://posthog.com/docs/model-context-protocol",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with PostHog", "transport": "http", "url": "https://mcp.posthog.com/mcp", "auth": "oauth"},
+    {"id": "token", "label": "Personal API key", "transport": "http", "url": "https://mcp.posthog.com/mcp", "auth": "token",
+     "secret_label": "Personal API key (MCP Server preset)", "secret_hint": "phx_…", "secret_url": "https://app.posthog.com/settings/user-api-keys"}
+   ]},
+  {"id": "airtable", "name": "Airtable", "vendor": "Airtable", "category": "Data & Analytics", "color": "#fcb400",
+   "summary": "Read and update bases, tables and records in Airtable.",
+   "homepage": "https://airtable.com", "docs": "https://support.airtable.com/docs/using-the-airtable-mcp-server",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Airtable", "transport": "http", "url": "https://mcp.airtable.com/mcp", "auth": "oauth"},
+    {"id": "token", "label": "Personal access token", "transport": "http", "url": "https://mcp.airtable.com/mcp", "auth": "token",
+     "secret_label": "Airtable personal access token", "secret_hint": "pat…", "secret_url": "https://airtable.com/create/tokens"}
+   ]},
+  {"id": "mongodb", "name": "MongoDB", "vendor": "MongoDB", "category": "Data & Analytics", "color": "#00ed64",
+   "summary": "Explore collections and run read-only queries on a MongoDB database.",
+   "homepage": "https://www.mongodb.com", "docs": "https://github.com/mongodb-js/mongodb-mcp-server",
+   "methods": [
+    {"id": "token", "label": "Connection string (read-only)", "transport": "stdio", "command": "npx", "args": ["-y", "mongodb-mcp-server@latest", "--readOnly"],
+     "auth": "token", "secret_env": "MDB_MCP_CONNECTION_STRING", "secret_label": "Connection string", "secret_hint": "mongodb+srv://user:password@cluster…/db",
+     "requires": ["node"]}
+   ]},
+  {"id": "pinecone", "name": "Pinecone", "vendor": "Pinecone", "category": "Data & Analytics", "color": "#38bdf8",
+   "summary": "Search and manage Pinecone vector indexes and read the Pinecone docs.",
+   "homepage": "https://www.pinecone.io", "docs": "https://github.com/pinecone-io/pinecone-mcp",
+   "methods": [
+    {"id": "token", "label": "API key", "transport": "stdio", "command": "npx", "args": ["-y", "@pinecone-database/mcp"],
+     "auth": "token", "secret_env": "PINECONE_API_KEY", "secret_label": "Pinecone API key", "secret_hint": "pcsk_…",
+     "secret_url": "https://app.pinecone.io", "requires": ["node"]}
+   ]},
+  {"id": "stripe", "name": "Stripe", "vendor": "Stripe", "category": "Data & Analytics", "color": "#635bff",
+   "summary": "Look up customers, payments, invoices and subscriptions and run Stripe reports.",
+   "homepage": "https://stripe.com", "docs": "https://docs.stripe.com/mcp",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Stripe", "transport": "http", "url": "https://mcp.stripe.com", "auth": "oauth"},
+    {"id": "token", "label": "Agent API key", "transport": "http", "url": "https://mcp.stripe.com", "auth": "token",
+     "secret_label": "Stripe agent API key (give it only the permissions it needs)", "secret_hint": "rk_live_…",
+     "secret_url": "https://dashboard.stripe.com/apikeys"}
+   ]},
+  {"id": "shopify", "name": "Shopify store", "vendor": "Shopify", "category": "Data & Analytics", "color": "#95bf47",
+   "summary": "Read orders, products and the customer count of your store with a read-only token.",
+   "homepage": "https://www.shopify.com", "docs": "https://shopify.dev/docs/api/admin-rest",
+   "methods": [
+    {"id": "builtin", "label": "Read-only token (built in)", "transport": "builtin", "builtin": "shopify"}
+   ]},
+
+  {"id": "figma", "name": "Figma", "vendor": "Figma", "category": "Design", "color": "#a259ff",
+   "summary": "Read frames, components, variables and screenshots from the Figma desktop app. Figma's cloud server only accepts its listed clients, so this uses the desktop server.",
+   "homepage": "https://www.figma.com", "docs": "https://developers.figma.com/docs/figma-mcp-server/local-server-installation",
+   "methods": [
+    {"id": "desktop", "label": "Figma desktop app", "transport": "http", "url": "http://127.0.0.1:3845/mcp", "auth": "none",
+     "note": "In the Figma desktop app open a design file, switch to Dev Mode (Shift+D) and click “Enable desktop MCP server”. Needs a Dev or Full seat on a paid plan."}
+   ]},
+  {"id": "canva", "name": "Canva", "vendor": "Canva", "category": "Design", "color": "#00c4cc",
+   "summary": "Search, create and export Canva designs.",
+   "homepage": "https://www.canva.com", "docs": "https://www.canva.dev/docs/mcp/",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Canva", "transport": "http", "url": "https://mcp.canva.com/mcp", "auth": "oauth"}
+   ]},
+  {"id": "miro", "name": "Miro", "vendor": "Miro", "category": "Design", "color": "#ffd02f",
+   "summary": "Read boards and create diagrams, sticky notes and docs on Miro.",
+   "homepage": "https://miro.com", "docs": "https://developers.miro.com/docs/miro-mcp",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Miro", "transport": "http", "url": "https://mcp.miro.com/", "auth": "oauth"}
+   ]},
+  {"id": "webflow", "name": "Webflow", "vendor": "Webflow", "category": "Design", "color": "#4353ff",
+   "summary": "Manage Webflow sites, pages and CMS collections.",
+   "homepage": "https://webflow.com", "docs": "https://developers.webflow.com/mcp/reference/getting-started",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Webflow", "transport": "http", "url": "https://mcp.webflow.com/mcp", "auth": "oauth"},
+    {"id": "oauth-eu", "label": "Sign in (EU workspace)", "transport": "http", "url": "https://mcp.eu.webflow.com/mcp", "auth": "oauth"}
+   ]},
+
+  {"id": "google-drive", "name": "Google Drive", "vendor": "Google", "category": "Documents", "color": "#0f9d58",
+   "summary": "Search and read files in your Google Drive with Google's official server.",
+   "homepage": "https://drive.google.com", "docs": "https://developers.google.com/workspace/guides/configure-mcp-servers",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Google", "transport": "http", "url": "https://drivemcp.googleapis.com/mcp/v1", "auth": "oauth_client",
+     "scopes": ["https://www.googleapis.com/auth/drive.readonly", "https://www.googleapis.com/auth/drive.file"],
+     "auth_params": {"access_type": "offline", "prompt": "consent"},
+     "client_help": "Google needs your own OAuth client: open Personal mode onboarding in Google Cloud, create a Web application client, add the redirect address shown here and keep “Use this client for an AI-powered agent” on. One client works for every Google app.",
+     "client_url": "https://developers.google.com/workspace/guides/configure-mcp-servers", "client_group": "google"}
+   ]},
+  {"id": "google-docs", "name": "Google Docs", "vendor": "Google", "category": "Documents", "color": "#4285f4",
+   "summary": "Read and edit Google Docs with Google's official server.",
+   "homepage": "https://docs.google.com", "docs": "https://developers.google.com/workspace/guides/configure-mcp-servers",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Google", "transport": "http", "url": "https://docsmcp.googleapis.com/mcp/v1", "auth": "oauth_client",
+     "scopes": ["https://www.googleapis.com/auth/documents", "https://www.googleapis.com/auth/drive.readonly"],
+     "auth_params": {"access_type": "offline", "prompt": "consent"},
+     "client_help": "Google needs your own OAuth client: open Personal mode onboarding in Google Cloud, create a Web application client, add the redirect address shown here and keep “Use this client for an AI-powered agent” on. One client works for every Google app.",
+     "client_url": "https://developers.google.com/workspace/guides/configure-mcp-servers", "client_group": "google"}
+   ]},
+  {"id": "google-sheets", "name": "Google Sheets", "vendor": "Google", "category": "Documents", "color": "#0f9d58",
+   "summary": "Read and update spreadsheets with Google's official server.",
+   "homepage": "https://sheets.google.com", "docs": "https://developers.google.com/workspace/guides/configure-mcp-servers",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Google", "transport": "http", "url": "https://sheetsmcp.googleapis.com/mcp/v1", "auth": "oauth_client",
+     "scopes": ["https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive.readonly"],
+     "auth_params": {"access_type": "offline", "prompt": "consent"},
+     "client_help": "Google needs your own OAuth client: open Personal mode onboarding in Google Cloud, create a Web application client, add the redirect address shown here and keep “Use this client for an AI-powered agent” on. One client works for every Google app.",
+     "client_url": "https://developers.google.com/workspace/guides/configure-mcp-servers", "client_group": "google"}
+   ]},
+  {"id": "filesystem", "name": "Folder on this Mac", "vendor": "MCP reference servers", "category": "Documents", "color": "#94a3b8",
+   "summary": "Let agents read, search and write files in one folder you choose, and nowhere else.",
+   "homepage": "https://modelcontextprotocol.io", "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+   "methods": [
+    {"id": "none", "label": "Pick a folder", "transport": "stdio", "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "{folder}"], "auth": "none",
+     "inputs": [{"key": "folder", "label": "Folder", "hint": "~/Documents/Notes", "kind": "folder"}], "requires": ["node"]}
+   ]},
+  {"id": "obsidian", "name": "Obsidian Vault", "vendor": "MCP reference servers", "category": "Documents", "color": "#7c3aed",
+   "summary": "Search and edit the notes in your Obsidian vault. Obsidian has no official MCP server; a vault is plain Markdown files, so this uses the official Filesystem server on the vault folder.",
+   "homepage": "https://obsidian.md", "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+   "methods": [
+    {"id": "none", "label": "Pick your vault", "transport": "stdio", "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "{folder}"], "auth": "none",
+     "inputs": [{"key": "folder", "label": "Vault folder", "hint": "~/Documents/Obsidian Vault", "kind": "folder"}], "requires": ["node"]}
+   ]},
+  {"id": "markitdown", "name": "MarkItDown", "vendor": "Microsoft", "category": "Documents", "color": "#0078d4",
+   "summary": "Turn PDFs, Word, Excel, PowerPoint, images and web pages into clean Markdown for agents.",
+   "homepage": "https://github.com/microsoft/markitdown", "docs": "https://github.com/microsoft/markitdown/tree/main/packages/markitdown-mcp",
+   "methods": [
+    {"id": "none", "label": "Install", "transport": "stdio", "command": "uvx", "args": ["markitdown-mcp"], "auth": "none", "requires": ["uv"]}
+   ]},
+
+  {"id": "brave-search", "name": "Brave Search", "vendor": "Brave", "category": "Research", "color": "#fb542b",
+   "summary": "Private web, news, image and local search from Brave's independent index.",
+   "homepage": "https://brave.com/search/api/", "docs": "https://github.com/brave/brave-search-mcp-server",
+   "methods": [
+    {"id": "token", "label": "API key", "transport": "stdio", "command": "npx", "args": ["-y", "@brave/brave-search-mcp-server"],
+     "auth": "token", "secret_env": "BRAVE_API_KEY", "secret_label": "Brave Search API key", "secret_hint": "BSA…",
+     "secret_url": "https://api-dashboard.search.brave.com/app/keys", "requires": ["node"]}
+   ]},
+  {"id": "tavily", "name": "Tavily", "vendor": "Tavily", "category": "Research", "color": "#0ea5e9",
+   "summary": "Search the web, extract pages and crawl sites with answers built for AI agents.",
+   "homepage": "https://tavily.com", "docs": "https://github.com/tavily-ai/tavily-mcp",
+   "methods": [
+    {"id": "token", "label": "API key", "transport": "stdio", "command": "npx", "args": ["-y", "tavily-mcp@latest"],
+     "auth": "token", "secret_env": "TAVILY_API_KEY", "secret_label": "Tavily API key", "secret_hint": "tvly-…",
+     "secret_url": "https://app.tavily.com/home", "requires": ["node"]}
+   ]},
+  {"id": "firecrawl", "name": "Firecrawl", "vendor": "Firecrawl", "category": "Research", "color": "#ff6a00",
+   "summary": "Scrape, crawl and search websites and get clean Markdown or structured data.",
+   "homepage": "https://www.firecrawl.dev", "docs": "https://github.com/firecrawl/firecrawl-mcp-server",
+   "methods": [
+    {"id": "token", "label": "API key", "transport": "stdio", "command": "npx", "args": ["-y", "firecrawl-mcp"],
+     "auth": "token", "secret_env": "FIRECRAWL_API_KEY", "secret_label": "Firecrawl API key", "secret_hint": "fc-…",
+     "secret_url": "https://www.firecrawl.dev/app/api-keys", "requires": ["node"]}
+   ]},
+  {"id": "exa", "name": "Exa", "vendor": "Exa", "category": "Research", "color": "#1e40af",
+   "summary": "Neural web search, code search and company research from Exa.",
+   "homepage": "https://exa.ai", "docs": "https://docs.exa.ai/reference/exa-mcp",
+   "methods": [
+    {"id": "token", "label": "API key", "transport": "stdio", "command": "npx", "args": ["-y", "exa-mcp-server"],
+     "auth": "token", "secret_env": "EXA_API_KEY", "secret_label": "Exa API key", "secret_hint": "xxxxxxxx-xxxx-…",
+     "secret_url": "https://dashboard.exa.ai/api-keys", "requires": ["node"]},
+    {"id": "none", "label": "Connect (free tier)", "transport": "http", "url": "https://mcp.exa.ai/mcp", "auth": "none"}
+   ]},
+  {"id": "perplexity", "name": "Perplexity", "vendor": "Perplexity", "category": "Research", "color": "#20b8cd",
+   "summary": "Ask Perplexity's Sonar models for web-grounded answers and deep research.",
+   "homepage": "https://www.perplexity.ai", "docs": "https://github.com/perplexityai/modelcontextprotocol",
+   "methods": [
+    {"id": "token", "label": "API key", "transport": "stdio", "command": "npx", "args": ["-y", "@perplexity-ai/mcp-server"],
+     "auth": "token", "secret_env": "PERPLEXITY_API_KEY", "secret_label": "Perplexity API key", "secret_hint": "pplx-…",
+     "secret_url": "https://www.perplexity.ai/account/api/keys", "requires": ["node"]}
+   ]},
+  {"id": "huggingface", "name": "Hugging Face", "vendor": "Hugging Face", "category": "Research", "color": "#ffd21e",
+   "summary": "Search models, datasets, papers and Spaces on the Hugging Face Hub.",
+   "homepage": "https://huggingface.co", "docs": "https://huggingface.co/docs/hub/hf-mcp-server",
+   "methods": [
+    {"id": "token", "label": "Access token", "transport": "http", "url": "https://huggingface.co/mcp", "auth": "token",
+     "secret_label": "Hugging Face access token (Read)", "secret_hint": "hf_…", "secret_url": "https://huggingface.co/settings/tokens"},
+    {"id": "none", "label": "Connect without an account", "transport": "http", "url": "https://huggingface.co/mcp", "auth": "none"}
+   ]},
+  {"id": "fetch", "name": "Fetch Web Pages", "vendor": "MCP reference servers", "category": "Research", "color": "#22d3ee",
+   "summary": "Fetch any web page and turn it into Markdown for an agent to read. No account needed.",
+   "homepage": "https://modelcontextprotocol.io", "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/fetch",
+   "methods": [
+    {"id": "none", "label": "Install", "transport": "stdio", "command": "uvx", "args": ["mcp-server-fetch"], "auth": "none", "requires": ["uv"]}
+   ]},
+
+  {"id": "webhook", "name": "Webhook (Zapier, Make, n8n, IFTTT)", "vendor": "Built in", "category": "Automation", "color": "#f59e0b",
+   "summary": "Start one of your Zaps, Make scenarios or n8n flows. Agents send a short message to your webhook, always after your OK.",
+   "homepage": "", "docs": "",
+   "methods": [
+    {"id": "builtin", "label": "Webhook URL (built in)", "transport": "builtin", "builtin": "webhook"}
+   ]},
+  {"id": "zapier", "name": "Zapier", "vendor": "Zapier", "category": "Automation", "color": "#ff4f00",
+   "summary": "Run actions in 8,000+ apps through the actions you pick in Zapier MCP.",
+   "homepage": "https://zapier.com/mcp", "docs": "https://docs.zapier.com/mcp/get-started/authentication",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Zapier", "transport": "http", "url": "https://mcp.zapier.com/api/v1/connect", "auth": "oauth"},
+    {"id": "token", "label": "Connection token", "transport": "http", "url": "https://mcp.zapier.com/api/v1/connect", "auth": "token",
+     "secret_label": "Zapier MCP connection token", "secret_hint": "…", "secret_url": "https://mcp.zapier.com"}
+   ]},
+  {"id": "apify", "name": "Apify", "vendor": "Apify", "category": "Automation", "color": "#97d700",
+   "summary": "Run thousands of ready-made scrapers and automation Actors from the Apify Store.",
+   "homepage": "https://apify.com", "docs": "https://docs.apify.com/platform/integrations/mcp",
+   "methods": [
+    {"id": "oauth", "label": "Sign in with Apify", "transport": "http", "url": "https://mcp.apify.com", "auth": "oauth"},
+    {"id": "token", "label": "API token", "transport": "http", "url": "https://mcp.apify.com", "auth": "token",
+     "secret_label": "Apify API token", "secret_hint": "apify_api_…", "secret_url": "https://console.apify.com/settings/integrations"}
+   ]},
+  {"id": "browserbase", "name": "Browserbase", "vendor": "Browserbase", "category": "Automation", "color": "#f97316",
+   "summary": "Cloud browsers that agents can drive to browse, fill forms and extract data.",
+   "homepage": "https://www.browserbase.com", "docs": "https://github.com/browserbase/mcp-server-browserbase",
+   "methods": [
+    {"id": "token", "label": "API key", "transport": "stdio", "command": "npx", "args": ["-y", "@browserbasehq/mcp"],
+     "auth": "token", "secret_env": "BROWSERBASE_API_KEY", "secret_label": "Browserbase API key", "secret_hint": "bb_live_…",
+     "secret_url": "https://www.browserbase.com/settings",
+     "inputs": [{"key": "BROWSERBASE_PROJECT_ID", "label": "Project ID", "hint": "from the Browserbase dashboard", "kind": "env"}],
+     "requires": ["node"]}
+   ]},
+  {"id": "n8n", "name": "n8n", "vendor": "n8n", "category": "Automation", "color": "#ea4b71",
+   "summary": "Run the n8n workflows you exposed through your own n8n instance's MCP server.",
+   "homepage": "https://n8n.io", "docs": "https://docs.n8n.io/advanced-ai/accessing-n8n-mcp-server/",
+   "methods": [
+    {"id": "token", "label": "Your n8n instance", "transport": "http", "url": "{url}", "auth": "token",
+     "secret_label": "n8n MCP access token", "secret_hint": "eyJhbGciOi…",
+     "inputs": [{"key": "url", "label": "MCP server URL (Settings → Instance-level MCP)", "hint": "https://n8n.example.com/mcp-server/http", "kind": "url"}]}
+   ]},
+
+  {"id": "elevenlabs", "name": "ElevenLabs", "vendor": "ElevenLabs", "category": "Other", "color": "#e5e7eb",
+   "summary": "Text to speech, voice cloning, transcription and sound effects from ElevenLabs (paid per use).",
+   "homepage": "https://elevenlabs.io", "docs": "https://github.com/elevenlabs/elevenlabs-mcp",
+   "methods": [
+    {"id": "token", "label": "API key", "transport": "stdio", "command": "uvx", "args": ["elevenlabs-mcp"],
+     "auth": "token", "secret_env": "ELEVENLABS_API_KEY", "secret_label": "ElevenLabs API key", "secret_hint": "sk_…",
+     "secret_url": "https://elevenlabs.io/app/settings/api-keys", "requires": ["uv"]}
+   ]},
+  {"id": "memory", "name": "Knowledge Graph Memory", "vendor": "MCP reference servers", "category": "Other", "color": "#f472b6",
+   "summary": "A small local knowledge graph agents can store facts in and recall later. Stays on this Mac.",
+   "homepage": "https://modelcontextprotocol.io", "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/memory",
+   "methods": [
+    {"id": "none", "label": "Install", "transport": "stdio", "command": "npx", "args": ["-y", "@modelcontextprotocol/server-memory"], "auth": "none", "requires": ["node"]}
+   ]},
+  {"id": "time", "name": "Time & Time Zones", "vendor": "MCP reference servers", "category": "Other", "color": "#a3e635",
+   "summary": "Current time anywhere and time-zone conversions. Stays on this Mac.",
+   "homepage": "https://modelcontextprotocol.io", "docs": "https://github.com/modelcontextprotocol/servers/tree/main/src/time",
+   "methods": [
+    {"id": "none", "label": "Install", "transport": "stdio", "command": "uvx", "args": ["mcp-server-time"], "auth": "none", "requires": ["uv"]}
+   ]}
+ ]
+}

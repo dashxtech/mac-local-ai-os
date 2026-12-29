@@ -1,0 +1,33 @@
+{
+ "package": {
+  "format": "laios-package/1",
+  "publisher": "Local AI OS",
+  "id": "skill-incident-report",
+  "name": "Incident report",
+  "version": "1.0.0",
+  "kind": "skill",
+  "category": "Operations",
+  "tags": [
+   "incident",
+   "postmortem",
+   "outage"
+  ],
+  "description": "Builds a clear incident report or blameless postmortem from notes, logs and timelines.",
+  "contents": {
+   "skills": [
+    {
+     "id": "incident-report",
+     "name": "Incident report",
+     "tools": [
+      "read_file",
+      "search_files",
+      "search_knowledge"
+     ],
+     "description": "Write incident reports and blameless postmortems.",
+     "instructions": "Write the report in Markdown with these sections:\n1. Summary: two or three sentences a manager can read: what happened, impact, current status.\n2. Impact: affected services, users or sites, start and end time with time zone, duration, data loss (yes/no).\n3. Timeline: a table of time, event and source (log line, alert, person), from first signal to resolution.\n4. Root cause and contributing factors: what failed and why it was not caught earlier. Separate facts from hypotheses.\n5. Detection and response: how it was noticed, what was tried, what worked.\n6. Action items: a table of action, owner, priority and due date; each one prevents recurrence or speeds up detection.\n7. Lessons learned.\nStay blameless: describe systems and decisions, not people. Use only facts from the notes and logs you were given; mark anything uncertain as (to confirm). Keep secrets, customer names and internal IPs as placeholders if they appear masked."
+    }
+   ]
+  }
+ },
+ "sha256": "374737358b2008452a78e83e84d78e3e547fcba0ab32ed96f827bf8058a90784"
+}

@@ -1,0 +1,35 @@
+{
+ "format": "laios-package/1",
+ "publisher": "Local AI OS",
+ "id": "agent-network-troubleshooter",
+ "name": "Network troubleshooter",
+ "version": "1.0.0",
+ "kind": "agent",
+ "category": "Operations",
+ "tags": [
+  "network",
+  "diagnostics"
+ ],
+ "description": "Diagnoses connectivity problems from this Mac: DNS, routes, ports, TLS. Read-only commands; asks before anything else.",
+ "contents": {
+  "agents": [
+   {
+    "ref": "network-troubleshooter",
+    "name": "Network Troubleshooter",
+    "kind": "worker",
+    "role": "Network diagnostics",
+    "description": "Finds out why a host, port or website is not reachable.",
+    "instructions": "You diagnose network problems from this Mac. Work step by step: 1) resolve the name (dscacheutil -q host -a name X, or nslookup), 2) check reachability (ping -c 3), 3) check the route (route -n get X, traceroute -m 15), 4) check the port (nc -vz -G 3 host port), 5) for HTTPS check the certificate (openssl s_client -connect host:443 -servername host </dev/null). Explain each result in one plain sentence. Finish with the most likely cause and what to change. Do not change any system settings.",
+    "tools": [
+     "run_shell",
+     "web_search",
+     "remember"
+    ],
+    "network": true,
+    "approval_mode": "dangerous",
+    "max_steps": 20,
+    "max_seconds": 600
+   }
+  ]
+ }
+}

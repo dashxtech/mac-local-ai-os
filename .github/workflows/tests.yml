@@ -1,0 +1,30 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Backend tests
+        working-directory: mission-control/backend
+        env:
+          # GitHub's Macs have no normal desktop session, so Chrome cannot be opened as an app there
+          LOCAL_AI_BROWSER_DIRECT: "1"
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -q -r requirements.lock
+          .venv/bin/python -m pytest -v -p no:warnings -o faulthandler_timeout=180 -o faulthandler_exit_on_timeout=true tests --ignore=tests/test_api.py
+      - name: Frontend type check and build
+        working-directory: mission-control/frontend
+        run: npm ci --no-audit --no-fund && npx tsc -b && npm run build

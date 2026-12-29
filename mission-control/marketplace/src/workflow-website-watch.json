@@ -1,0 +1,108 @@
+{
+ "format": "laios-package/1",
+ "publisher": "Local AI OS",
+ "id": "workflow-website-watch",
+ "name": "Website uptime watch",
+ "version": "1.0.0",
+ "kind": "workflow",
+ "category": "Operations",
+ "tags": [
+  "http",
+  "monitoring"
+ ],
+ "description": "Every 10 minutes checks a web address and notifies you only when it is down. After installing, open the workflow and put your own URL in “Check website”.",
+ "contents": {
+  "workflows": [
+   {
+    "ref": "website-watch",
+    "name": "Website uptime watch",
+    "description": "Every 10 minutes: check a URL, notify when it fails.",
+    "definition": {
+     "nodes": [
+      {
+       "id": "start",
+       "type": "trigger",
+       "name": "Every 10 minutes",
+       "x": 40,
+       "y": 140,
+       "config": {
+        "schedule": "*/10 * * * *",
+        "timezone": "local"
+       }
+      },
+      {
+       "id": "check",
+       "type": "http",
+       "name": "Check website",
+       "x": 260,
+       "y": 140,
+       "on_error": "continue",
+       "config": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8090/api/v1/health",
+        "allow_failure": true
+       }
+      },
+      {
+       "id": "down",
+       "type": "condition",
+       "name": "Bad status?",
+       "x": 480,
+       "y": 80,
+       "config": {
+        "left": "{{nodes.check.data.status}}",
+        "op": "not_equals",
+        "right": "200"
+       }
+      },
+      {
+       "id": "alert",
+       "type": "notify",
+       "name": "Alert: bad status",
+       "x": 700,
+       "y": 80,
+       "config": {
+        "title": "Website problem",
+        "body": "It answered with status {{nodes.check.data.status}}.",
+        "level": "critical"
+       }
+      },
+      {
+       "id": "unreachable",
+       "type": "notify",
+       "name": "Alert: unreachable",
+       "x": 480,
+       "y": 220,
+       "config": {
+        "title": "Website is unreachable",
+        "body": "{{nodes.check.error}}",
+        "level": "critical"
+       }
+      }
+     ],
+     "edges": [
+      {
+       "from": "start",
+       "to": "check"
+      },
+      {
+       "from": "check",
+       "to": "down",
+       "condition": "success"
+      },
+      {
+       "from": "down",
+       "to": "alert",
+       "condition": "true"
+      },
+      {
+       "from": "check",
+       "to": "unreachable",
+       "condition": "error"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
