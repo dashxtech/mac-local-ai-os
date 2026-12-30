@@ -731,7 +731,7 @@ function UsersPanel({ onChange }: { onChange: () => void }) {
 }
 
 type BackupApi = 'none' | 'brave' | 'tavily'
-type SearchSettings = { provider: 'auto' | 'searxng' | 'duckduckgo', searxng_url: string, language: string, safesearch: number, backup_api: BackupApi, keys?: Record<string, boolean>, source?: string }
+type SearchSettings = { provider: 'auto' | 'searxng' | 'duckduckgo', searxng_url: string, language: string, safesearch: number, backup_api: BackupApi, keys?: Record<string, boolean>, key_sources?: Record<string, string | null>, source?: string }
 const searchBody = ({ provider, searxng_url, language, safesearch, backup_api }: SearchSettings) => ({ provider, searxng_url, language, safesearch, backup_api: backup_api ?? 'none' })
 const SEARCH_ENGINE: Record<string, string> = { searxng: 'SearXNG', duckduckgo: 'DuckDuckGo', brave: 'Brave Search', tavily: 'Tavily' }
 const BACKUP_APIS: { id: Exclude<BackupApi, 'none'>, title: string, text: string, link: string }[] = [
@@ -760,6 +760,7 @@ function BackupSearch({ cfg, onSaved }: { cfg: SearchSettings, onSaved: (c: Sear
   const { error, run } = useError()
   const info = BACKUP_APIS.find(b => b.id === api)!
   const has = !!cfg.keys?.[api]
+  const fromApp = cfg.key_sources?.[api] === 'app'
 
   function saveKey() {
     setBusy(true); setNote('')
@@ -792,11 +793,11 @@ function BackupSearch({ cfg, onSaved }: { cfg: SearchSettings, onSaved: (c: Sear
     <p className="mb-2 text-slate-400">{info.text} <a href={info.link} target="_blank" rel="noreferrer noopener" className="text-cyan-300 hover:underline">Get a key <ExternalLink size={11} className="inline"/></a></p>
     <ErrorLine error={error}/>
     {has ? <div className="flex flex-wrap items-center gap-2">
-      <span className="text-emerald-400">Key saved.</span>
+      <span className="text-emerald-400">{fromApp ? 'Uses the key of the app you installed in Marketplace. No need to enter it again.' : 'Key saved.'}</span>
       {cfg.backup_api === api
         ? <button className="os-action" onClick={() => use(false)}>Stop using it</button>
         : <button className="os-action" onClick={() => use(true)}>Use as backup</button>}
-      <button className="os-action" onClick={removeKey}><Trash2 size={14}/> Remove key</button>
+      {!fromApp && <button className="os-action" onClick={removeKey}><Trash2 size={14}/> Remove key</button>}
     </div> : <div className="flex flex-wrap items-center gap-2">
       <input className="os-field w-72 font-mono" type="password" autoComplete="off" placeholder={`${info.title} key`}
         value={key} onChange={e => setKey(e.target.value)}/>

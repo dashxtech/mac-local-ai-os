@@ -103,7 +103,7 @@ export function AppCatalogPage({ initialCat = 'All' }: { initialCat?: string } =
         })}
       </div>
       {shown.length === 0
-        ? <div className="rounded-xl border border-dashed border-slate-700 p-6 text-center text-slate-400">No app matches “{q}”.</div>
+        ? <div className="rounded-xl border border-dashed border-slate-700 p-6 text-center text-slate-400">{q.trim() ? `No app matches “${q.trim()}”.` : cat === 'Installed' ? 'No apps installed yet. Pick one from All.' : 'No apps here.'}</div>
         : <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           <More key={cat} first={8} items={shown}>{a => <Tile key={a.id} app={a} onOpen={() => { setOpen(a); window.scrollTo({ top: 0, behavior: 'smooth' }) }}/>}</More>
         </div>}

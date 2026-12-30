@@ -263,7 +263,7 @@ async def finish(state, code):
         _sweep()
         pending = _pending.pop(state or "", None)
     if not pending:
-        raise OAuthError("This sign-in link expired or was already used. Start again from the App Catalog.")
+        raise OAuthError("This sign-in link expired or was already used. Start again from Marketplace > Apps.")
     form = {"grant_type": "authorization_code", "code": code, "redirect_uri": redirect_uri(),
             "client_id": pending["client"]["client_id"], "code_verifier": pending["verifier"],
             "resource": pending["resource"]}
@@ -274,7 +274,7 @@ async def finish(state, code):
 
 async def refresh(sid, tok):
     if not tok.get("refresh_token"):
-        raise OAuthError("The sign-in expired. Open the App Catalog and sign in again.")
+        raise OAuthError("The sign-in expired. Open Marketplace > Apps and sign in again.")
     form = {"grant_type": "refresh_token", "refresh_token": tok["refresh_token"], "client_id": tok["client_id"]}
     if tok.get("resource"):
         form["resource"] = tok["resource"]

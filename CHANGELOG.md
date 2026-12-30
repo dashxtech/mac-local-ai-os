@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.0.1
+- Backup web search (Security) uses the key of the Brave Search or Tavily app you installed in Marketplace, so you no longer enter it twice.
+- When DuckDuckGo limits searches for a while, the message says so instead of "HTTP 202".
+- Marketplace: an empty Installed list says that nothing is installed yet, and messages use the name Marketplace > Apps.
+- DashX prices in Settings > Network access are correct: one web app for one user is always free, up to 5 GB per month.
+
 ## 1.0.0
 - Mac app: download the .dmg, drag it to Applications, open it. The first launch installs everything with a progress window; later the icon opens the app.
 - The installer never leaves half a download behind, and repairs the existing copy when an update cannot be downloaded.

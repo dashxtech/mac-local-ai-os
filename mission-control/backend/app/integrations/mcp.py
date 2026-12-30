@@ -288,7 +288,7 @@ async def _http(server, method, params, timeout):
         except mcp_oauth.OAuthError as exc:
             raise McpError(str(exc))
         if not token:
-            raise McpError(f"Not signed in to {server['name']} yet. Open the App Catalog and press Sign in.")
+            raise McpError(f"Not signed in to {server['name']} yet. Open Marketplace > Apps and press Sign in.")
         headers["Authorization"] = f"Bearer {token}"
         token = None
     else:
@@ -302,7 +302,7 @@ async def _http(server, method, params, timeout):
         if r.status_code == 401 and oauth and not retried:
             raise _Expired()
         if r.status_code in (401, 403):
-            raise McpError(("The sign-in was refused (HTTP %d). Sign in again in the App Catalog." if oauth
+            raise McpError(("The sign-in was refused (HTTP %d). Sign in again in Marketplace > Apps." if oauth
                             else "The server refused the token (HTTP %d)") % r.status_code)
         if r.status_code == 404 and "Mcp-Session-Id" in headers:
             raise McpError("The server ended the session; try again")
@@ -332,7 +332,7 @@ async def _http(server, method, params, timeout):
                 headers["Authorization"] = "Bearer " + await mcp_oauth.access_token(server["id"], force_refresh=True)
             except (mcp_oauth.OAuthError, TypeError) as exc:
                 raise McpError(str(exc) if isinstance(exc, mcp_oauth.OAuthError) else "Not signed in")
-    raise McpError("The sign-in was refused. Sign in again in the App Catalog.")
+    raise McpError("The sign-in was refused. Sign in again in Marketplace > Apps.")
 
 
 class _Expired(Exception):

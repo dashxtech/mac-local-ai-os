@@ -31,8 +31,13 @@ class SearchTest(SearchSettings):
     query: str = Field("Local AI OS SearXNG test", min_length=1, max_length=200)
 
 
+def _keys():
+    sources = {api: intel.key_source(api) for api in intel.API_KEYS}
+    return {"keys": {api: bool(src) for api, src in sources.items()}, "key_sources": sources}
+
+
 def _view():
-    return {**intel.search_settings(), "keys": {api: bool(intel.api_key(api)) for api in intel.API_KEYS}}
+    return {**intel.search_settings(), **_keys()}
 
 
 @router.get("")
@@ -100,10 +105,10 @@ async def put_search(body: SearchSettings):
     try:
         saved = intel.save_search_settings(body.model_dump())
         saved["source"] = "saved"
-        saved["keys"] = {api: bool(intel.api_key(api)) for api in intel.API_KEYS}
+        saved.update(_keys())
     except (intel.IntelError, ValueError) as exc:
         raise HTTPException(400, str(exc))
-    changes = {k: v for k, v in saved.items() if k not in ("source", "keys") and before.get(k) != v}
+    changes = {k: v for k, v in saved.items() if k not in ("source", "keys", "key_sources") and before.get(k) != v}
     audit_log.record("search.settings", changes or {"unchanged": True})
     return saved
 

@@ -392,6 +392,9 @@ async def duckduckgo_search(query, limit=8):
     """DuckDuckGo HTML results (no API key needed)."""
     async with client(20) as c:
         r = await c.post("https://html.duckduckgo.com/html/", data={"q": query})
+    if r.status_code in (202, 403, 429):   # its "are you a robot" page
+        raise IntelError("DuckDuckGo is limiting searches from this network right now. Try again in a few minutes, "
+                         "or add a backup search API in Security > Web search")
     if r.status_code != 200:
         raise IntelError(f"DuckDuckGo returned HTTP {r.status_code}")
     html = r.text
@@ -418,14 +421,43 @@ API_NAMES = {"brave": "Brave Search API", "tavily": "Tavily"}
 KEY = None   # tests: callable(api) -> key or None
 
 
+# The same key may already be there: saved when the app was installed in Marketplace > Apps.
+APP_KEY_ENV = {"brave": "BRAVE_API_KEY", "tavily": "TAVILY_API_KEY"}
+
+
+def app_key(api):
+    """The key of the Brave Search / Tavily app installed (and on) in Marketplace, or None."""
+    from app.integrations import mcp
+    for server in mcp.load():
+        if server.get("enabled", True) and server.get("secret_env") == APP_KEY_ENV[api]:
+            key = mcp.secret_for(server)
+            if key:
+                return key
+    return None
+
+
+def key_source(api):
+    """"saved" (its own key), "app" (the Marketplace app's key) or None."""
+    if KEY is not None:
+        return "saved" if KEY(api) else None
+    from app.services import vault
+    try:
+        if vault.get_secret(API_KEYS[api]):
+            return "saved"
+    except Exception:  # noqa: BLE001 - no Keychain entry
+        pass
+    return "app" if app_key(api) else None
+
+
 def api_key(api):
     if KEY is not None:
         return KEY(api)
     from app.services import vault
     try:
-        return vault.get_secret(API_KEYS[api])
+        key = vault.get_secret(API_KEYS[api])
     except Exception:  # noqa: BLE001 - no Keychain entry
-        return None
+        key = None
+    return key or app_key(api)
 
 
 async def brave_search(query, limit=8, key=None):

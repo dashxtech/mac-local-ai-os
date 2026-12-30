@@ -182,7 +182,7 @@ export function RemoteAccessPanel() {
           <a className="os-action ml-auto inline-flex items-center gap-1" href="https://dashxtech.com/?utm_source=github&utm_medium=app&utm_campaign=mac-local-ai-os" target="_blank" rel="noreferrer">dashxtech.com <ExternalLink size={12}/></a>
         </div>
         <ol className="space-y-4">
-          <Step n={1} title="Create a DashX account">Start the 30-day free trial on dashxtech.com. After that: Starter plan ($19/month) plus Private Access at $1.49 per user per month.</Step>
+          <Step n={1} title="Create a DashX account">Sign up on dashxtech.com. One web app for one user is always free (up to 5 GB of traffic per month), also after the 30-day trial. For more users or apps: Starter plan ($19/month) plus Private Access at $3.99 per user per month.</Step>
           <Step n={2} title="Install the DashX agent on this Mac">
             In the DashX console open <b>Admin → Deploy Agent</b>, copy your organization's install token and run in Terminal:
             <Copyable text={`curl -fsSL "${consoleUrl}/dashx-api/agent/install.sh?token=YOUR_INSTALL_TOKEN" | sudo bash`}/>
