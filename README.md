@@ -39,23 +39,27 @@ sign-ins. You can open it again from **Settings > Run setup again**.
 **Splash** is the fastest choice on an M3 or newer with macOS 26.4 or later. Pick the model in the
 Splash window:
 
-| Your Mac's memory | Suggested model (Splash) |
-|---|---|
-| 16 GB | `unsloth/Qwen4-35B-A3B-GGUF:UD-Q2_K_XL` |
-| 24–48 GB | `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M` |
-| 64 GB or more | `ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF:Q2_0` |
+| Your Mac's memory | Suggested model (Splash) | Uncensored version | Download |
+|---|---|---|---|
+| 16 GB | `unsloth/Qwen4-35B-A3B-GGUF:UD-Q2_K_XL` | `SC117/Qwen4-35B-A3B-abliterated-UD-GGUF:UD-Q2_K_XL` | 28 GB |
+| 24–48 GB | `unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M` | `SC117/Qwen4-35B-A3B-abliterated-UD-GGUF:UD-Q4_K_M` | 35 GB |
+| 64 GB or more | `mlx-community/Qwen4-35B-A3B-8bit` | `spellbreak/Qwen4-35B-A3B-uncensored-MLX-8bit` | 60 GB |
 
-For coding and agents on 32 GB or more, also try `meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K`.
+The files are larger than the memory they need: Splash reads parts of the model from the SSD.
+Also good: `meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K` for coding and agents (32 GB or more).
 
 **Ollama** works on every Mac, and the setup window downloads the model for you:
 
-| Your Mac's memory | Suggested model (Ollama) |
-|---|---|
-| 8 GB | `qwen3.5:4b` |
-| 16 GB | `qwen3.5:9b` |
-| 24 GB | `gemma4:12b` |
-| 32–36 GB | `muse-glimmer-1.5:30b` |
-| 48 GB or more | `qwen4:35b-a3b` |
+| Your Mac's memory | Suggested model (Ollama) | Uncensored version |
+|---|---|---|
+| 8 GB | `qwen3.5:4b` | `huihui_ai/qwen3.5-abliterated:4B` |
+| 16 GB | `qwen3.5:9b` | `huihui_ai/qwen3.5-abliterated:9b` |
+| 24 GB | `gemma4:12b` | `huihui_ai/qwen3.5-abliterated:9b` |
+| 32 GB | `muse-glimmer-1.5:30b` | `huihui_ai/qwen3.5-abliterated:27b` |
+| 36 GB or more | `qwen4:35b-a3b` | `huihui_ai/Qwen4-abliterated:35b-a3b-UD-Q4_K_M` |
+
+Uncensored versions are made by the community, not by us or the original authors. They refuse less and
+have weaker safety filters, so check what they write; you are responsible for how you use them.
 
 ## What it does
 
