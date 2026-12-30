@@ -95,7 +95,6 @@ Chat, agents, knowledge and local models are the most tested parts. The parts be
 or tested on few setups, so expect rough edges and please report them:
 
 * chat channels: Discord, WhatsApp and iMessage,
-* **Mac control** (agents using other apps),
 * App Catalog: most of the listed apps have not been tried one by one.
 
 ## AI providers and their terms
