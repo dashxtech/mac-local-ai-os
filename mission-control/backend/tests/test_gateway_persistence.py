@@ -772,6 +772,7 @@ def test_browser_session_replaces_manual_key(auth_client):
     assert r.status_code == 200
     assert c.get("/api/v1/auth/status").json()["authenticated"] is True
 
+    c.cookies.clear()   # only the forged cookie is sent
     c.cookies.set("laios_session", "9999999999.forged")
     assert c.get("/api/v1/ai/conversations").status_code == 401
     c.cookies.clear()

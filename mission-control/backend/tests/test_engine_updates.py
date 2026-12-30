@@ -262,6 +262,10 @@ def test_app_update_puts_the_old_app_back_when_something_is_wrong(app_mac, case,
 
 def test_new_version_is_announced_once(mac, monkeypatch):
     from app.workflows import notify
+    from app.agents import vm
+    from app.services import addon_updates
+    monkeypatch.setattr(vm, "cli", lambda: None)   # add-ons of the Mac the tests run on do not count
+    monkeypatch.setattr(addon_updates, "voice_engine_version", lambda: None)
     told = []
     monkeypatch.setattr(notify, "notify", lambda title, *a, **k: told.append(title))
     mac["keg"]("1.8.0")
