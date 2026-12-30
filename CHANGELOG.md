@@ -5,6 +5,7 @@
 - By default Antigravity now answers in chats only, because Google's terms may not allow it as the model behind agents, workflows and automations. Agents that used it move to their backup engine or your local model, and a notification lists them.
 - API for other apps no longer offers Claude Code, Codex, Antigravity, Grok Build or other command-line tools that run on your own subscription. Use a local model or a connection with an API key there.
 - Connections: a short note says that you use your own subscription under the provider's terms, with a link to those terms.
+- Hub: a command-line tool that is not installed on this Mac is no longer counted as "not working".
 - The footer of exported reports says "free, source code on GitHub".
 
 ## 1.0.2

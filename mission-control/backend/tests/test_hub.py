@@ -102,6 +102,12 @@ def test_router_api_and_log(client, route_files, monkeypatch):  # noqa: F811
     got = client.get("/api/v1/router/settings", headers=HEADERS).json()
     assert got["settings"]["prefer_local"] is True
     assert any(e["id"] == "splash" for e in got["engines"])
+    # a tool that is not on this Mac is "not installed", not "not working"
+    from app.providers.cli import CLI_PROVIDERS
+    monkeypatch.setattr(CLI_PROVIDERS["grok"], "path", lambda: None)
+    got = client.get("/api/v1/router/settings", headers=HEADERS).json()
+    installed = {e["id"]: e["installed"] for e in got["engines"]}
+    assert installed["grok"] is False and installed["splash"] is True
     bad = client.put("/api/v1/router/settings", headers=HEADERS,
                      json={"preferences": {"code": "rm -rf"}})
     assert bad.status_code == 422

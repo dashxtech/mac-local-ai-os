@@ -36,7 +36,7 @@ import { SwitchedNote, type Switched } from '../components/SwitchedNote'
 
 type Mode = 'auto' | 'chat' | 'agent'
 const DEEP_KEY = 'laios-deep-research'
-type Engine = { id: string, name: string, family: string, available: boolean, strength: string }
+type Engine = { id: string, name: string, family: string, available: boolean, installed?: boolean, strength: string }
 type Agent = { id: string, name: string, role: string, status: string, enabled: boolean, provider: string, current_task: { title: string } | null, description?: string }
 type Preset = { id: string, name: string, temperature: number, max_tokens: number, reasoning: string, system_prompt: string }
 type Reuse = { when: string, question: string, source: string, id: string }
@@ -708,7 +708,7 @@ function EnginesMap({ engines, agents, waiting, drafts, tools, preferLocal, answ
   const stack = useMedia('(max-width: 899px)')     // phones: the hub card, then engines and agents as lists
   // only engines that work right now are wired in (the local model always shows)
   const left = engines.filter(e => e.available || e.id === 'splash').slice(0, 7)
-  const hidden = engines.filter(e => !e.available && e.id !== 'splash').length
+  const hidden = engines.filter(e => !e.available && e.installed !== false && e.id !== 'splash').length
   // every agent is listed; rows get more compact when the team grows
   const right = agents
   const rowR = right.length > 9 ? 36 : ROW

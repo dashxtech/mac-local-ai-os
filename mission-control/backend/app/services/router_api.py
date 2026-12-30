@@ -39,13 +39,16 @@ async def explain(body: RouteBody):
 
 
 async def engines():
+    from app.providers.cli import CLI_PROVIDERS
     from app.services.ai_gateway import availability, subscription_cli
     available, local_fallbacks, cloud_ids, names = await availability()
     out = []
     for pid, ok in available.items():
         fam = routing.family(pid, set(local_fallbacks))
         out.append({"id": pid, "name": names.get(pid, pid), "family": fam,
-                    "available": ok, "subscription_cli": subscription_cli(pid), "strength": routing.STRENGTHS[fam],
+                    "available": ok,
+                    "installed": pid not in CLI_PROVIDERS or CLI_PROVIDERS[pid].path() is not None,
+                    "subscription_cli": subscription_cli(pid), "strength": routing.STRENGTHS[fam],
                     "fits": routing.BASE_FIT[fam]})
     return out
 
