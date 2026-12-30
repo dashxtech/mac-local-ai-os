@@ -85,7 +85,7 @@ def test_agents_follow_the_chosen_engine(setup_client):
 
 
 def test_recommends_a_model_that_fits():
-    assert setup.recommend(128)["model"] == "gpt-oss:120b"
-    assert setup.recommend(36)["model"] == "gpt-oss:20b"
-    assert setup.recommend(16)["model"] == "qwen3:8b"
-    assert setup.recommend(8)["model"] == "qwen3:4b"
+    assert setup.recommend(128)["model"] == "qwen4:35b-a3b"
+    assert setup.recommend(32)["model"] == "muse-glimmer-1.5:30b"
+    assert setup.recommend(16)["model"] == "qwen3.5:9b"
+    assert setup.recommend(8)["model"] == "qwen3.5:4b"

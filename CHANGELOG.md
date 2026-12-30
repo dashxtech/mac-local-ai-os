@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 1.0.2
+- Starter models are the current ones: Qwen4, Muse Glimmer 1.5, Gemma 4 and Qwen3.5. For Splash the app names a model that fits this Mac. Qwen4 comes first wherever it fits, and each suggestion has an uncensored version as a second choice. The README has a table for Splash and one for Ollama.
 
 ## 1.0.1
 - Backup web search (Security) uses the key of the Brave Search or Tavily app you installed in Marketplace, so you no longer enter it twice.

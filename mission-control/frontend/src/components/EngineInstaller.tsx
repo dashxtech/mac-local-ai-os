@@ -17,10 +17,11 @@ export type EngineVersion = {
   kind: 'brew' | 'app' | 'headless', kind_label: string, installed: string | null, latest: string | null,
   available: boolean, checked_at: number | null, error: string | null, previous: string | null, restart_needed: boolean,
 }
+type Suggested = { model: string, size_gb: number, why: string, uncensored?: { model: string, size_gb: number } }
 export type InstallableEngine = {
   id: string, name: string, text: string, url: string, license: string, supported: boolean, why_not: string | null,
   installed: boolean, running: boolean, connected: string | null, models: string[], port: number,
-  model_download: boolean, recommended: { model: string, size_gb: number, why: string } | null, job: EngineJob | null,
+  model_download: boolean, recommended: Suggested | null, app_model?: Suggested | null, job: EngineJob | null,
   version?: EngineVersion | null, autostart?: boolean | null,
   launch?: { how: 'app' | 'service' | 'terminal', open?: boolean, command?: string, system?: boolean } | null,
 }
@@ -119,7 +120,9 @@ function StartHint({ e }: { e: InstallableEngine }) {
   </div>
   if (e.id === 'splash' && e.launch?.how === 'app') return <p className="mt-3 text-xs text-amber-300">
     {e.launch.open ? 'Splash is open, but no model runs in it yet.' : 'Splash works once a model runs in it.'} In the Splash window, choose Server, download a model
-    if the list is empty, select it and press Start. This page sees it by itself when Splash is ready.</p>
+    if the list is empty, select it and press Start. This page sees it by itself when Splash is ready.
+    {e.app_model && <span className="mt-1 block text-slate-300">Good for this Mac: <b className="font-mono text-white">{e.app_model.model}</b> (about {e.app_model.size_gb} GB), {e.app_model.why}.
+      {e.app_model.uncensored && <> Uncensored version: <b className="font-mono text-white">{e.app_model.uncensored.model}</b>.</>}</span>}</p>
   if (e.launch?.how === 'service') return <p className="mt-3 text-xs text-slate-400">{e.name} is on this Mac as a background service, and it is stopped.
     {e.launch.system ? ' macOS may ask for an administrator password to start it.' : ''} Loading its model can take a few minutes.</p>
   return null
@@ -166,6 +169,8 @@ export function EngineCards({ data, act, selected, onSelect }: {
   </div>
 }
 
+const UNCENSORED = 'Made by the community: it refuses less and has weaker safety filters, so check what it writes. Approvals for risky actions stay on.'
+
 /** Starter model for one engine: one click for the recommended one, or search Model Hub. */
 export function StarterModel({ e, act, memoryGb }: {
   e: InstallableEngine, act: (path: string, body?: object) => Promise<void>, memoryGb: number,
@@ -176,6 +181,8 @@ export function StarterModel({ e, act, memoryGb }: {
     return <div className="space-y-3 rounded-xl border border-slate-800 p-4">
       <p className="text-slate-300">{e.name} chooses and downloads models in its own app, from its list of suggested models.
         You can also download any Hugging Face model in <b>My Local Models</b>.</p>
+      {e.app_model && <p className="text-slate-300">Recommended for {memoryGb} GB of memory: <b className="font-mono text-white">{e.app_model.model}</b> (about {e.app_model.size_gb} GB), {e.app_model.why}.</p>}
+      {e.app_model?.uncensored && <p className="text-xs text-slate-400">Uncensored version: <b className="font-mono text-slate-200">{e.app_model.uncensored.model}</b>. {UNCENSORED}</p>}
       <div className="flex flex-wrap gap-2">
         {e.launch?.how === 'app' && <button className="os-primary" onClick={() => void act(`/engine-install/${e.id}/open`)}><ExternalLink size={14}/> Open {e.name}</button>}
         <button className="os-action" onClick={() => go('My Local Models')}><Search size={14}/> Search models</button>
@@ -195,6 +202,13 @@ export function StarterModel({ e, act, memoryGb }: {
             {job?.state === 'running' ? <Loader2 size={14} className="animate-spin"/> : <Sparkles size={14}/>} Download and use it</button>}
         <button className="os-action" onClick={() => go('My Local Models')}><Search size={14}/> Search another model</button>
       </div>
+      {e.recommended.uncensored && <div className="mt-3 border-t border-slate-800 pt-3 text-xs text-slate-400">
+        <p>Uncensored version: <b className="font-mono text-slate-200">{e.recommended.uncensored.model}</b> (about {e.recommended.uncensored.size_gb} GB). {UNCENSORED}</p>
+        {job?.state === 'done' && job.model === e.recommended.uncensored.model
+          ? <span className="mt-2 flex items-center gap-1.5 text-emerald-300"><Check size={14}/> Downloaded. The built-in agents use it now.</span>
+          : <button className="os-action mt-2" disabled={!e.running || job?.state === 'running'}
+            onClick={() => void act(`/engine-install/${e.id}/model`, { model: e.recommended!.uncensored!.model })}><Download size={14}/> Download the uncensored one</button>}
+      </div>}
     </div>}
     <JobLine job={job}/>
   </div>

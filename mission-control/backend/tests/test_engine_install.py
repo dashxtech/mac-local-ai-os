@@ -25,13 +25,13 @@ def test_supported_checks_chip_and_macos():
 
 def test_recommended_model_per_engine_and_memory(tmp_path, monkeypatch):
     monkeypatch.setattr(ei, "DATA_DIR", tmp_path)
-    assert ei.recommend("ollama", 128)["model"] == "gpt-oss:120b"
-    assert ei.recommend("lmstudio", 16)["model"] == "qwen/qwen3-8b"
+    assert ei.recommend("ollama", 128)["model"] == "qwen4:35b-a3b"
+    assert ei.recommend("lmstudio", 16)["model"] == "qwen/qwen3.5-9b"
     assert ei.recommend("omlx", 8)["model"].startswith("mlx-community/")
-    assert ei.recommend("splash", 64) is None
+    assert ei.recommend("splash", 8) is None and ei.recommend("splash", 128)["model"].endswith("8bit") and ei.recommend("ollama", 36)["uncensored"]["model"].startswith("huihui_ai/Qwen4") and "UD-Q4_K_M" in ei.recommend("splash", 36)["model"]
     (tmp_path / "model-catalog.json").write_text('{"omlx": [{"min_gb": 0, "model": "mlx-community/X-4bit"}]}')
     assert ei.recommend("omlx", 64)["model"] == "mlx-community/X-4bit"
-    assert ei.recommend("ollama", 8)["model"] == "qwen3:4b"       # not overridden: built-in list
+    assert ei.recommend("ollama", 8)["model"] == "qwen3.5:4b"       # not overridden: built-in list
     (tmp_path / "model-catalog.json").write_text('[{"min_gb": 0, "model": "llama3.2:3b"}]')
     assert ei.recommend("ollama", 64)["model"] == "llama3.2:3b"   # the old list format still works
 
@@ -159,7 +159,7 @@ def test_api_lists_engines_and_rejects_unsupported(client, mac, monkeypatch):  #
     by = {e["id"]: e for e in data["engines"]}
     assert list(by) == ["ollama", "omlx", "splash", "lmstudio"]
     assert by["splash"]["supported"] is False and by["splash"]["model_download"] is False
-    assert by["ollama"]["recommended"]["model"] == "gpt-oss:120b"
+    assert by["ollama"]["recommended"]["model"] == "qwen4:35b-a3b"
     r = client.post("/api/v1/engine-install/splash", headers=HEADERS)
     assert r.status_code == 409
     assert client.post("/api/v1/engine-install/nope", headers=HEADERS).status_code == 404

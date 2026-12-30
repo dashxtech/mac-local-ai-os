@@ -64,27 +64,52 @@ ORDER = ["ollama", "omlx", "splash", "lmstudio"]
 # Starter model per engine by unified memory (GB), leaving room for macOS and
 # your apps. data/model-catalog.json can override this without a code change:
 # either a list (Ollama, as before) or {"ollama": [...], "lmstudio": [...], ...}.
+# Checked 2026-12-30 against the Ollama library, LM Studio, Hugging Face and Splash's own docs.
+_QWEN4 = "newest Qwen, quick for its size, good for chat, knowledge and agents"
+_QWEN4_8 = "newest Qwen in 8 bits: more exact than the 4-bit file, still quick"
+_MUSE = "Meta's newest open model, very strong at agents and coding"
+_GEMMA = "good all-rounder that also reads images and leaves room for your apps"
+_QWEN35_9 = "quick and capable for its size, also reads images"
+_QWEN35_4 = "small, keeps the Mac responsive, also reads images"
+# "uncensored" is a second choice: a community version with the refusals removed, never the default.
 CATALOG = {
     "ollama": [
-        {"min_gb": 96, "model": "gpt-oss:120b", "size_gb": 65, "why": "OpenAI's open 120B model, strong reasoning, runs well on big Macs"},
-        {"min_gb": 48, "model": "qwen3:30b", "size_gb": 19, "why": "fast mixture-of-experts model, good for agents and coding"},
-        {"min_gb": 24, "model": "gpt-oss:20b", "size_gb": 14, "why": "good all-rounder with reasoning that fits next to your apps"},
-        {"min_gb": 16, "model": "qwen3:8b", "size_gb": 5.2, "why": "small and quick, fine for chat and simple agent tasks"},
-        {"min_gb": 0, "model": "qwen3:4b", "size_gb": 2.5, "why": "very small, keeps the Mac responsive"},
+        {"min_gb": 36, "model": "qwen4:35b-a3b", "size_gb": 37, "why": _QWEN4,
+         "uncensored": {"model": "huihui_ai/Qwen4-abliterated:35b-a3b-UD-Q4_K_M", "size_gb": 36}},
+        {"min_gb": 32, "model": "muse-glimmer-1.5:30b", "size_gb": 19, "why": _MUSE,
+         "uncensored": {"model": "huihui_ai/qwen3.5-abliterated:27b", "size_gb": 17}},
+        {"min_gb": 24, "model": "gemma4:12b", "size_gb": 8, "why": _GEMMA,
+         "uncensored": {"model": "huihui_ai/qwen3.5-abliterated:9b", "size_gb": 6.6}},
+        {"min_gb": 16, "model": "qwen3.5:9b", "size_gb": 6.6, "why": _QWEN35_9,
+         "uncensored": {"model": "huihui_ai/qwen3.5-abliterated:9b", "size_gb": 6.6}},
+        {"min_gb": 0, "model": "qwen3.5:4b", "size_gb": 3.3, "why": _QWEN35_4,
+         "uncensored": {"model": "huihui_ai/qwen3.5-abliterated:4B", "size_gb": 3.3}},
     ],
     "lmstudio": [
-        {"min_gb": 96, "model": "openai/gpt-oss-120b", "size_gb": 63, "why": "OpenAI's open 120B model, strong reasoning, runs well on big Macs"},
-        {"min_gb": 48, "model": "qwen/qwen3-30b-a3b", "size_gb": 17, "why": "fast mixture-of-experts model, good for agents and coding"},
-        {"min_gb": 24, "model": "openai/gpt-oss-20b", "size_gb": 12, "why": "good all-rounder with reasoning that fits next to your apps"},
-        {"min_gb": 16, "model": "qwen/qwen3-8b", "size_gb": 4.6, "why": "small and quick, fine for chat and simple agent tasks"},
-        {"min_gb": 0, "model": "qwen/qwen3-4b", "size_gb": 2.3, "why": "very small, keeps the Mac responsive"},
+        {"min_gb": 36, "model": "qwen/qwen4-35b-a3b", "size_gb": 21.5, "why": _QWEN4},
+        {"min_gb": 24, "model": "google/gemma-4-12b", "size_gb": 7.5, "why": _GEMMA},
+        {"min_gb": 16, "model": "qwen/qwen3.5-9b", "size_gb": 7, "why": _QWEN35_9},
+        {"min_gb": 0, "model": "qwen/qwen3.5-4b", "size_gb": 3.8, "why": _QWEN35_4},
     ],
     "omlx": [
-        {"min_gb": 96, "model": "mlx-community/Qwen3-Next-80B-A3B-Instruct-4bit", "size_gb": 45, "why": "large and still fast mixture-of-experts model for big Macs"},
-        {"min_gb": 48, "model": "mlx-community/Qwen3-30B-A3B-4bit", "size_gb": 17, "why": "fast mixture-of-experts model, good for agents and coding"},
-        {"min_gb": 24, "model": "mlx-community/Qwen3-14B-4bit", "size_gb": 8.3, "why": "good all-rounder that fits next to your apps"},
-        {"min_gb": 16, "model": "mlx-community/Qwen3-8B-4bit", "size_gb": 4.6, "why": "small and quick, fine for chat and simple agent tasks"},
-        {"min_gb": 0, "model": "mlx-community/Qwen3-4B-4bit", "size_gb": 2.3, "why": "very small, keeps the Mac responsive"},
+        {"min_gb": 96, "model": "mlx-community/Qwen4-35B-A3B-8bit", "size_gb": 60, "why": _QWEN4_8,
+         "uncensored": {"model": "spellbreak/Qwen4-35B-A3B-uncensored-MLX-8bit", "size_gb": 60}},
+        {"min_gb": 64, "model": "mlx-community/Qwen4-35B-A3B-4bit", "size_gb": 32, "why": _QWEN4,
+         "uncensored": {"model": "mlx-community/Qwen4-35B-A3B-Heretic-V2-4bit-text", "size_gb": 31}},
+        {"min_gb": 32, "model": "mlx-community/Muse-Glimmer-1.5-30B-MLX-4bit", "size_gb": 19.5, "why": _MUSE},
+        {"min_gb": 24, "model": "mlx-community/gemma-4-12B-it-4bit", "size_gb": 6.8, "why": _GEMMA},
+        {"min_gb": 16, "model": "mlx-community/Qwen3.5-9B-MLX-4bit", "size_gb": 6, "why": _QWEN35_9},
+        {"min_gb": 0, "model": "mlx-community/Qwen3.5-4B-MLX-4bit", "size_gb": 3.1, "why": _QWEN35_4},
+    ],
+    # Downloaded in the Splash window; the names are the ones Splash itself suggests or measured.
+    "splash": [
+        {"min_gb": 64, "model": "mlx-community/Qwen4-35B-A3B-8bit", "size_gb": 60, "why": _QWEN4_8,
+         "uncensored": {"model": "spellbreak/Qwen4-35B-A3B-uncensored-MLX-8bit", "size_gb": 60}},
+        {"min_gb": 24, "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M", "size_gb": 35, "why": _QWEN4,
+         "uncensored": {"model": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF:UD-Q4_K_M", "size_gb": 35}},
+        {"min_gb": 16, "model": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q2_K_XL", "size_gb": 28,
+         "why": "newest Qwen in a smaller file; parts of it are read from the SSD",
+         "uncensored": {"model": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF:UD-Q2_K_XL", "size_gb": 28}},
     ],
 }
 MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$")
@@ -142,7 +167,7 @@ def recommend(engine_id, memory_gb):
     for item in sorted(items, key=lambda x: -x.get("min_gb", 0)):
         if memory_gb >= item.get("min_gb", 0):
             return item
-    return items[-1]
+    return None if engine_id == "splash" else items[-1]     # Splash: nothing below 16 GB
 
 
 # ---- where things are -------------------------------------------------------------------
@@ -622,6 +647,7 @@ async def listing():
                     "models": (found or {}).get("models") or [], "port": e["port"],
                     "model_download": e["models"] == "auto",
                     "recommended": recommend(eid, mac["memory_gb"]) if e["models"] == "auto" else None,
+                    "app_model": recommend(eid, mac["memory_gb"]) if e["models"] == "app" else None,
                     "version": versions[eid], "launch": launches[eid], "autostart": engine_autostart.enabled(eid),
                     "job": public_job(JOBS.get(eid))})
     return {"machine": mac, "engines": out, "tools": await asyncio.to_thread(uv_tools.listing)}
