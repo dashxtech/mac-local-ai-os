@@ -113,8 +113,10 @@ backup engine by themselves.
 
 Use Mac Local AI OS from your laptop or phone anywhere, without opening ports and
 without exposing the app to the internet. The recommended way is
-[DashX Private Access](https://dashxtech.com/?utm_source=github&utm_medium=readme&utm_campaign=mac-local-ai-os). 30-day free trial. After that: Starter plan ($19/month) plus
-Private Access at $1.49 per user per month. DashX is optional; Tailscale and LAN-only work too:
+[DashX Private Access](https://dashxtech.com/?utm_source=github&utm_medium=readme&utm_campaign=mac-local-ai-os). **One web app for one
+user is always free**, during the 30-day trial and later on a free account, with MFA and up to 5 GB of
+traffic per month. For more users or apps: Starter plan ($19/month) plus Private Access at $3.99 per user
+per month. DashX is optional; Tailscale and LAN-only work too:
 
 1. Create a DashX account and, in the console, open **Admin → Deploy Agent** to get your
    install token. Install the agent on the Mac:
