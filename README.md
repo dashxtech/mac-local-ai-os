@@ -8,6 +8,35 @@ Built by [DashX](https://dashxtech.com/?utm_source=github&utm_medium=readme&utm_
 
 ![Hub: one ask box, the engines and the agents at work](mission-control/docs/images/hub.png)
 
+## Tell your Mac what to do
+
+Say it or type it, and an agent does it in the real apps on your Mac:
+
+> "Open Chrome and find me a new computer on eBay."
+
+The agent opens the app, reads what is in the window, types, clicks and scrolls by itself, step by
+step, then tells you what it found. It works with a local AI model, so what is in the
+window does not have to go to any cloud AI.
+
+* **By text:** give the job to the **Mac Helper** agent in the app.
+* **By voice:** press ⌃⌥Space in any app to open a small floating bar, choose **Agent**, press
+  ⌃⌥Space again and speak, and once more to send. Your speech is recognized on the Mac. Short commands such as "scroll down", "new tab"
+  or "open Safari" run at once, without a model, in English and Polish.
+
+**You stay in control:**
+
+* **Off by default.** You turn it on in Settings, and only agents you allow can use it.
+* **It asks first.** You pick the window, and a card asks for your OK before the agent clicks or types. You can
+  allow single steps, or that app until the task ends. Sending, deleting and publishing are always asked separately.
+* **Stop at any time** with the Stop button or ⌃⌥Esc.
+* **It does not sign in or pay.** On a sign-in or payment page it stops and hands over to you. It can miss
+  an unusual page, so read the card before you allow a step.
+* **Some apps are off limits:** password managers, System Settings, terminals and code editors.
+
+To set it up, open **Settings > Mac control**, then add **Mac Helper** in **Marketplace > Agents**.
+Steps: [User guide](mission-control/docs/USER-GUIDE.md#mac-control). Safety rules:
+[Security model](mission-control/docs/SECURITY.md#mac-control).
+
 ## Install
 
 You need an Apple silicon Mac with macOS 14 or newer, about 5 GB of free disk space plus room
@@ -70,6 +99,7 @@ have weaker safety filters, so check what they write; you are responsible for ho
 | **AI engines** | Works with Ollama, LM Studio, oMLX, llama.cpp, vLLM, Splash and any OpenAI-compatible server. Download, load, unload and remove Ollama models from the app. Cloud: OpenAI, Anthropic, Gemini, xAI Grok, Groq, OpenRouter, and any command-line AI tool (Grok CLI template included). |
 | **Secret masking** | Passwords, keys, tokens, SNMP communities and your own company terms are replaced with placeholders before text goes to a cloud model, and restored in the answer. Per-request switch: default, full (also IPs and host names) or off. |
 | **Agents** | 8 built-in agents (Supervisor, Developer, Reviewer, Security, Network, Research, SysAdmin, Writer), 41 more ready-made ones in the Marketplace, plus your own; tools in a macOS sandbox, approvals for risky actions, delegation, MCP servers as tools. |
+| **Mac control** | Tell an agent by voice or text what to do in the apps on your Mac: it opens them, types, clicks and scrolls. Off by default, asks before it clicks or types. See [Tell your Mac what to do](#tell-your-mac-what-to-do). |
 | **Memory & voice** | Remembers who you are and what you did ("what did we do yesterday?"), on this Mac only. Talk mode with local speech recognition and natural voices. An optional small helper model (Qwen3 4B, about 3 GB) does the background work so your main model only chats. |
 | **MCP server** | Claude Code, Codex, Claude Desktop or Cursor can ask your local models, give tasks to your agents and search your knowledge base (Connections > Use from other AI apps, one click to add). |
 | **Bot City** | A 3D office on a skyscraper floor where you see every agent working, meeting and walking between rooms. |
