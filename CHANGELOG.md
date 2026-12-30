@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.3
 - New licence: Functional Source License 1.1 (FSL-1.1-MIT) instead of MIT. Using the app stays free, also at work; selling it as a competing product is not allowed, and each version becomes MIT after two years. Versions 1.0.0 to 1.0.2 stay MIT.
+- By default Antigravity now answers in chats only, because Google's terms may not allow it as the model behind agents, workflows and automations. Agents that used it move to their backup engine or your local model, and a notification lists them.
+- API for other apps no longer offers Claude Code, Codex, Antigravity, Grok Build or other command-line tools that run on your own subscription. Use a local model or a connection with an API key there.
+- Connections: a short note says that you use your own subscription under the provider's terms, with a link to those terms.
 - The footer of exported reports says "free, source code on GitHub".
 
 ## 1.0.2

@@ -38,7 +38,7 @@ import { Toggle } from '../components/ui'
 import { More } from '../components/More'
 
 const ORDINAL = ['2nd', '3rd', '4th', '5th']
-const SUBSCRIPTION_CLIS = ['claude_code', 'codex', 'antigravity', 'grok']
+const SUBSCRIPTION_CLIS = ['claude_code', 'codex', 'grok']
 
 // agents that used Gemini CLI keep this id until Antigravity is installed or another engine is chosen
 const REMOVED_ENGINE = 'gemini_cli'
@@ -135,7 +135,7 @@ export function AgentsManager() {
   const [agents, setAgents] = useState<Agent[]>([])
   const [toolList, setToolList] = useState<ToolInfo[]>([])
   const [sandbox, setSandbox] = useState(true)
-  const [providers, setProviders] = useState<{ id: string, name: string, local?: boolean, models?: ModelItem[] }[]>([])
+  const [providers, setProviders] = useState<{ id: string, name: string, local?: boolean, chat_only?: boolean, models?: ModelItem[] }[]>([])
   const [editing, setEditing] = useState<string | null>(null)
   const [form, setForm] = useState<Form | null>(null)
   const [picking, setPicking] = useState(false)
@@ -164,7 +164,8 @@ export function AgentsManager() {
     try {
       await ensureSession()
       const r = await fetch('/api/v1/ai/providers', { cache: 'no-store' })
-      if (r.ok) setProviders((await r.json()).providers)
+      // Antigravity answers in chats only (Google's terms), so agents cannot choose it
+      if (r.ok) setProviders((await r.json()).providers.filter((p: { chat_only?: boolean }) => !p.chat_only))
     } catch { /* keep the list we have */ }
   }, [])
 

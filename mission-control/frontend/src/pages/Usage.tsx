@@ -80,7 +80,7 @@ export function UsagePage() {
           <Stat icon={<Sparkles size={12}/>} label="Subscriptions · API value" value={money(s.total.subscription_value, cur)}
             tone={s.total.subscription_value > 0 ? 'info' : undefined}
             hint={s.total.subscription_requests
-              ? `${s.total.subscription_requests} subscription runs (Claude Code, Codex, Antigravity…). At API list prices you would have paid this much.`
+              ? `${s.total.subscription_requests} subscription runs (Claude Code, Codex…). At API list prices you would have paid this much.`
               : 'no subscription runs yet'}/>
         </div>
         <SplitBar s={s}/>

@@ -67,6 +67,9 @@ class AgentBody(BaseModel):
 
 
 def check_agent(body):
+    from app.agents import llm
+    if any(llm.chat_only(p) for p in [body.provider, *(f.provider for f in body.fallbacks or [])]):
+        raise HTTPException(422, llm.CHAT_ONLY_NOTE)
     unknown = [t for t in body.tools if t not in tools.TOOLS]
     if unknown:
         raise HTTPException(422, "Unknown tools: " + ", ".join(unknown))

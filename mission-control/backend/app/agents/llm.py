@@ -4,6 +4,7 @@ import asyncio
 import base64
 import re
 import time
+from pathlib import Path
 
 from fastapi import HTTPException
 
@@ -22,9 +23,27 @@ class LLMError(Exception):
     pass
 
 
+CHAT_ONLY_NOTE = ("Antigravity CLI answers in chats only: Google's terms may not allow it as the model behind "
+                  "agents, workflows or automations. Choose another engine here.")
+
+
+def chat_only(provider_id):
+    """Engines that may answer a chat but not run agents, workflows or automations."""
+    if provider_id in CLI_PROVIDERS:
+        return CLI_PROVIDERS[provider_id].chat_only
+    if str(provider_id or "").startswith("conn:"):
+        conn = connection_store.find(provider_id[5:]) or {}
+        # the same program added by hand as a command-line connection
+        agy = CLI_PROVIDERS["antigravity"]
+        return conn.get("type") == "cli" and Path(conn.get("command") or "").name == agy.binary and agy.chat_only
+    return False
+
+
 def resolve(provider_id):
     if provider_id == "splash":
         return splash, True
+    if chat_only(provider_id):
+        raise LLMError(CHAT_ONLY_NOTE)
     if provider_id in CLI_PROVIDERS:
         return CLI_PROVIDERS[provider_id], False
     if provider_id in retired.NAMES:
@@ -74,11 +93,11 @@ def chain(agent):
     """Main engine first, then the agent's backup engines (no duplicates).
     An agent on a cloud engine without backups falls back to the local model,
     which is always the more private choice."""
-    out = [retired.current({"provider": agent.get("provider") or "splash", "model": agent.get("model") or None})]
+    out = [{"provider": agent.get("provider") or "splash", "model": agent.get("model") or None}]
     for f in agent.get("fallbacks") or []:
         if not isinstance(f, dict) or not f.get("provider"):
             continue
-        item = retired.current({"provider": f["provider"], "model": f.get("model") or None})
+        item = {"provider": f["provider"], "model": f.get("model") or None}
         if item not in out:
             out.append(item)
     if not agent.get("fallbacks") and not str(agent.get("id", "")).startswith("workflow:"):

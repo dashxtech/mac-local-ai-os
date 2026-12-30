@@ -91,6 +91,16 @@ def save_cli_path(binary, path):
     _found.clear()
 
 
+def allow_antigravity_for_agents(on):
+    data = cli_settings()
+    if on:
+        data["antigravity_for_agents"] = True
+    else:
+        data.pop("antigravity_for_agents", None)
+    CLI_SETTINGS.parent.mkdir(parents=True, exist_ok=True)
+    CLI_SETTINGS.write_text(json.dumps(data, indent=2))
+
+
 _found = {}   # binary -> (time, path) cache, shells are slow
 
 
@@ -215,6 +225,9 @@ class CliProvider:
     binary = ""
     local = False
     models_list = ["default"]
+    # True = answers in chats only, never for agents, workflows or automations
+    # (the provider's terms do not allow it to be the model behind another agent).
+    chat_only = False
 
     def path(self):
         return find_binary(self.binary)
@@ -263,7 +276,8 @@ class CliProvider:
         base = {"id": self.id, "name": self.name, "binary": self.binary,
                 "custom_path": cli_settings().get(self.binary) or "",
                 "login_command": f"{self.binary} {self.login_cmd}".strip(),
-                "install_command": self.install_command(), "docs": self.docs}
+                "install_command": self.install_command(), "docs": self.docs,
+                "chat_only": self.chat_only}
         if not exe:
             return {**base, "installed": False, "signed_in": False, "path": None,
                     "state": "not_installed", "message": "Not installed on this Mac"}
@@ -722,6 +736,13 @@ class AntigravityCliProvider(CliProvider):
     it has nothing to change; actions that need approval are refused."""
     id = "antigravity"
     name = "Antigravity CLI"
+    # https://antigravity.google/terms section 6: a front end and headless use of the
+    # unmodified CLI are fine, a raw model proxy for an external agent loop is not.
+    # The owner of the account can allow it at their own risk (Connections > Antigravity > Advanced).
+    @property
+    def chat_only(self):
+        return cli_settings().get("antigravity_for_agents") is not True
+
     binary = "agy"
     models_list = ["default"]
     login_cmd = ""

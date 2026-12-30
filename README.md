@@ -148,7 +148,18 @@ or tested on few setups, so expect rough edges and please report them:
 
 Mac Local AI OS never signs you in to any AI provider and never reads or stores their tokens.
 It runs the official CLIs (Claude Code, Codex, Antigravity, Grok Build) that you installed and
-signed in to yourself, unmodified. Your use of each CLI is governed by that provider's terms.
+signed in to yourself, unmodified. You use your own subscription, for yourself, under each
+provider's terms and limits:
+[Anthropic](https://code.claude.com/docs/en/legal-and-compliance),
+[OpenAI](https://openai.com/policies/row-terms-of-use/),
+[Google Antigravity](https://antigravity.google/terms),
+[xAI](https://x.ai/legal/terms-of-service).
+
+* Do not share one subscription between people. For heavy or 24/7 automation use an API key or a local model.
+* Use Antigravity for chats, and another engine for agents, workflows and automations.
+* None of these CLIs is available through the **API for other apps**.
+
+Mac Local AI OS is not affiliated with or endorsed by Anthropic, OpenAI, Google or xAI.
 
 You do not need any of them: the app works with local models only (Splash/MLX, Ollama,
 LM Studio, any OpenAI-compatible server), and with API keys for OpenAI, Anthropic, Google

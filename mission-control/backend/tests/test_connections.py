@@ -293,6 +293,26 @@ echo "Not logged in" >&2; exit 1
     assert c.post("/api/v1/connections/cli/codex/terminal", headers=HEADERS, json={"action": "rm -rf"}).status_code == 422
 
 
+def test_antigravity_in_agents_is_a_choice(phase3, tmp_path, monkeypatch):
+    from app.agents import llm
+    from app.providers import cli, retired
+    monkeypatch.setattr(cli, "CLI_SETTINGS", tmp_path / "cli.json")
+    monkeypatch.setattr(cli, "_login_shell_lookup", lambda name: None)
+    moved = []
+    monkeypatch.setattr(retired, "move_chat_only", lambda: moved.append(1) or [])
+    url = "/api/v1/connections/cli/antigravity/agents"
+    assert llm.chat_only("antigravity")
+    assert phase3.put(url, headers=HEADERS, json={"allowed": True}).status_code == 422 and llm.chat_only("antigravity")
+    logged = []
+    monkeypatch.setattr("app.services.audit_log.record", lambda event, details=None, **k: logged.append((event, details)))
+    r = phase3.put(url, headers=HEADERS, json={"allowed": True, "warning_accepted": True})
+    assert logged[0][0] == "cli.antigravity_agents" and "own risk" in logged[0][1]["warning_accepted"]
+    assert r.status_code == 200 and r.json()["status"]["chat_only"] is False
+    assert not llm.chat_only("antigravity") and not moved
+    r = phase3.put(url, headers=HEADERS, json={"allowed": False})
+    assert r.json()["status"]["chat_only"] is True and llm.chat_only("antigravity") and moved
+
+
 def test_cli_runs_without_api_keys(monkeypatch):
     from app.providers import cli
     monkeypatch.setenv("OPENAI_API_KEY", "sk-x")

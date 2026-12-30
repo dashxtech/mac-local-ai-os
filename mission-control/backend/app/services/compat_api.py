@@ -8,9 +8,10 @@ routing, secret masking and usage tracking as Ask AI:
   Anthropic  POST /v1/messages                           base URL http://<mac>:8090
   Ollama     GET /api/tags, /api/version, POST /api/chat, /api/generate, /api/show
 
-"Model" is an engine: auto (routing picks), splash (local), claude_code,
-codex, antigravity, grok or conn:<id>. Unknown names fall back to the
-default engine chosen here.
+"Model" is an engine: auto (routing picks), splash (local) or conn:<id>.
+Unknown names fall back to the default engine chosen here. Claude Code, Codex,
+Antigravity, Grok Build and other command-line tools signed in with your own
+subscription are not offered here: a personal plan is not an API for other apps.
 
 Off by default (Settings › API for other apps). Every call needs an API key
 made there ("Authorization: Bearer laios_..." or "x-api-key"); keys are
@@ -36,7 +37,7 @@ from app.services import audit_log
 FILE = DATA_DIR / "compat-api.json"
 DEFAULTS = {"enabled": False, "local_without_key": False, "default_engine": "auto", "memory": False,
             "masking": "default"}
-ENGINE_RE = r"^(auto|splash|claude_code|codex|antigravity|grok|conn:[a-z0-9][a-z0-9_-]{0,39})$"
+ENGINE_RE = r"^(auto|splash|conn:[a-z0-9][a-z0-9_-]{0,39})$"
 OLLAMA_PATHS = {"/api/tags", "/api/version", "/api/chat", "/api/generate", "/api/show"}
 STATS = {"calls": 0, "last_at": None, "last_app": None}
 
@@ -52,6 +53,9 @@ def load():
     except (OSError, ValueError):
         raw = {}
     s = {**DEFAULTS, **{k: raw[k] for k in DEFAULTS if k in raw}}
+    from app.services.ai_gateway import subscription_cli
+    if subscription_cli(s["default_engine"]):   # saved by a version that still offered them
+        s["default_engine"] = "auto"
     s["keys"] = [k for k in raw.get("keys") or [] if isinstance(k, dict) and k.get("hash")]
     return s
 
@@ -133,8 +137,14 @@ def caller(request: Request):
 
 
 async def engine_ids():
+    from app.services.ai_gateway import subscription_cli
     from app.services.router_api import engines
-    return [e for e in await engines() if e.get("available")]
+    return [e for e in await engines() if e.get("available") and not subscription_cli(e["id"])]
+
+
+def gw_subscription(pid):
+    from app.services.ai_gateway import subscription_cli
+    return subscription_cli(pid)
 
 
 def pick_engine(model, s, known):
@@ -146,10 +156,12 @@ def pick_engine(model, s, known):
         return "auto" if m == "auto" else s["default_engine"]
     if m in known:
         return m
-    aliases = {"claude": "claude_code", "codex": "codex", "gpt": "codex", "gemini": "antigravity", "local": "splash"}
-    for word, eng in aliases.items():
-        if m.startswith(word) and eng in known:
-            return eng
+    if gw_subscription(m):
+        raise _error(403, "Claude Code, Codex, Antigravity, Grok Build and other subscription command-line tools answer only "
+                          "inside Mac Local AI OS. Use auto, a local model or a connection with an API key.",
+                     "permission_error")
+    if m.startswith("local") and "splash" in known:
+        return "splash"
     return s["default_engine"]
 
 
@@ -204,7 +216,7 @@ async def run_chat(engine, messages, system, temperature, max_tokens, s):
     if not msgs or msgs[-1]["role"] != "user":
         raise _error(400, "The last message must come from the user")
     body = gw.ChatRequest(provider=engine, stream=True, masking=s["masking"], memory=bool(s["memory"]),
-                          messages=msgs, system_prompt=system or None, identity=False,
+                          messages=msgs, system_prompt=system or None, identity=False, for_app=True,
                           temperature=max(0.0, min(float(temperature if temperature is not None else 0.6), 2.0)),
                           max_tokens=max(1, min(int(max_tokens or 4096), 32768)))
     try:
@@ -493,6 +505,8 @@ class SettingsBody(BaseModel):
 @router.put("/settings")
 async def put_settings(body: SettingsBody, request: Request):
     _admin(request)
+    if gw_subscription(body.default_engine):
+        raise HTTPException(422, "Subscription command-line tools cannot answer the API for other apps")
     s = load()
     fields = {k: v for k, v in body.model_dump().items() if v is not None}
     s.update(fields)

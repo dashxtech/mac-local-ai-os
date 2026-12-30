@@ -14,6 +14,7 @@ import { ensureSession } from '../lib/session'
 import { openSettingsTab } from '../lib/nav'
 import { AuditLog } from './AuditLog'
 import { More } from '../components/More'
+import { Toggle } from '../components/ui'
 
 async function call(path: string, init: RequestInit = {}) {
   await ensureSession()
@@ -332,7 +333,7 @@ type Cli = {
   id: string, name: string, binary: string, installed: boolean, path: string | null, custom_path: string,
   version?: string | null, signed_in: boolean, how?: string, message: string,
   state: 'ready' | 'signed_out' | 'not_installed' | 'api_key' | 'unknown' | 'failing',
-  login_command: string, install_command: string, docs: string,
+  login_command: string, install_command: string, docs: string, chat_only?: boolean,
   model_list?: { checked_at?: number | null, error?: string | null },
 }
 
@@ -351,6 +352,13 @@ const CLI_BLURB: Record<string, string> = {
   grok: 'Uses your Grok or X account through xAI\'s official Grok Build app. Works best with SuperGrok; free accounts run out quickly. No API key.',
 }
 
+const CLI_TERMS: Record<string, string> = {
+  claude_code: 'https://code.claude.com/docs/en/legal-and-compliance',
+  codex: 'https://openai.com/policies/row-terms-of-use/',
+  antigravity: 'https://antigravity.google/terms',
+  grok: 'https://x.ai/legal/terms-of-service',
+}
+
 function SubscriptionClis({ onChange }: { onChange: () => void }) {
   const [clis, setClis] = useState<Cli[]>([])
   const [waiting, setWaiting] = useState<Record<string, number>>({})
@@ -358,6 +366,7 @@ function SubscriptionClis({ onChange }: { onChange: () => void }) {
   const [note, setNote] = useState<Record<string, string>>({})
   const [testing, setTesting] = useState<Record<string, boolean>>({})
   const [updating, setUpdating] = useState<Record<string, boolean>>({})
+  const [asking, setAsking] = useState(false)   // the Antigravity warning is open
   const [tested, setTested] = useState<Record<string, { ok: boolean, text: string }>>({})
   const { error, run } = useError()
   const changed = useRef(onChange)
@@ -422,6 +431,15 @@ function SubscriptionClis({ onChange }: { onChange: () => void }) {
     })
   }
 
+  function allowAgents(c: Cli, allowed: boolean) {
+    void run(async () => {
+      const r = await call('/connections/cli/antigravity/agents', { method: 'PUT', body: JSON.stringify({ allowed, warning_accepted: allowed }) })
+      setAsking(false)
+      setClis(list => list.map(x => x.id === c.id ? r.status : x))
+      onChange()
+    })
+  }
+
   function savePath(c: Cli) {
     void run(async () => {
       const st: Cli = await call(`/connections/cli/${c.id}`, { method: 'PUT', body: JSON.stringify({ path: pathEdit[c.id] ?? '' }) })
@@ -446,6 +464,10 @@ function SubscriptionClis({ onChange }: { onChange: () => void }) {
     <p className="mb-4 text-xs text-slate-400">
       Claude Code, Codex, Antigravity and Grok Build run on this Mac with the account you sign in to in their own official apps. Test sends one tiny question to check that the sign-in really works.
       Mac Local AI OS never sees or stores your password or a key; it only starts the app for each answer.
+    </p>
+    <p className="mb-4 rounded-lg border border-slate-700 bg-slate-900/60 p-3 text-xs text-slate-300">
+      You use your own subscription, for yourself, under the provider's terms and limits. Do not share one subscription between people.
+      For heavy or 24/7 automation use an API key or a local model.
     </p>
     <ErrorLine error={error || versions.error}/>
     <div className="grid gap-3 lg:grid-cols-2">
@@ -478,6 +500,7 @@ function SubscriptionClis({ onChange }: { onChange: () => void }) {
           <button className="os-action" onClick={() => setPathEdit(p => ({ ...p, [c.id]: p[c.id] === undefined ? (c.custom_path || c.path || '') : undefined }))}>
             <FolderCog size={14}/> Program location</button>
           <a className="os-action" href={c.docs} target="_blank" rel="noreferrer"><ExternalLink size={14}/> Help</a>
+          {CLI_TERMS[c.id] && <a className="os-action" href={CLI_TERMS[c.id]} target="_blank" rel="noreferrer"><ExternalLink size={14}/> Provider's terms</a>}
         </div>
         {c.state === 'not_installed' && <div className="mt-3 text-xs text-slate-400">
           Install opens Terminal with the official installer:
@@ -488,6 +511,19 @@ function SubscriptionClis({ onChange }: { onChange: () => void }) {
         </div>}
         {c.state === 'api_key' && <div className="mt-3 text-xs text-amber-300">
           This app is signed in with an API key, which is billed per use. Click Switch account and pick your subscription to use your plan instead.</div>}
+        {c.id === 'antigravity' && <details className="mt-3 text-xs text-slate-400" open={c.chat_only === false}>
+          <summary className="cursor-pointer">Advanced: {c.chat_only === false ? 'agents may use it' : 'answers in chats only'}</summary>
+          <div className="mt-2 flex items-start gap-2">
+            <Toggle on={c.chat_only === false} onChange={v => v ? setAsking(true) : allowAgents(c, false)} label="Allow Antigravity in agents"/>
+            <span><span className="text-slate-200">Allow Antigravity in agents</span><br/>
+              <span className="text-amber-300">Google's terms may not allow this. Your Antigravity account could be blocked. Use at your own risk.</span></span>
+          </div>
+          {asking && c.chat_only !== false && <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-amber-700 bg-amber-950/30 p-2.5">
+            <span className="flex-1 text-amber-200">Turn it on anyway? The audit log keeps the date and that you accepted this warning.</span>
+            <button className="os-action" onClick={() => allowAgents(c, true)}>I understand, turn on</button>
+            <button className="os-action" onClick={() => setAsking(false)}>Cancel</button>
+          </div>}
+        </details>}
         {pathEdit[c.id] !== undefined && <div className="mt-3 flex gap-2">
           <input className="os-field flex-1 font-mono text-xs" value={pathEdit[c.id]} placeholder={`/opt/homebrew/bin/${c.binary} (empty = find it automatically)`}
             onChange={e => setPathEdit(p => ({ ...p, [c.id]: e.target.value }))}/>

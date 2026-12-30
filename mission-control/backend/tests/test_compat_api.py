@@ -84,3 +84,35 @@ def test_anthropic_and_ollama(api, fake):  # noqa: F811
     assert r.json()["response"] == "Hello world"
     r = api.post("/v1/messages", headers=auth, json={"messages": [{"role": "assistant", "content": "x"}]})
     assert r.status_code == 400 and r.json()["type"] == "error"
+
+
+def test_subscription_clis_are_not_offered(api, fake, monkeypatch):  # noqa: F811
+    from app.providers import cli
+    from app.services import ai_gateway as gw
+    auth = key_for(api)
+    msg = [{"role": "user", "content": "Write a big program. " * 5}]
+    for engine in ("claude_code", "codex", "antigravity", "grok"):
+        r = api.post("/v1/chat/completions", headers=auth, json={"model": engine, "messages": msg})
+        assert r.status_code == 403, r.text
+        assert api.put("/api/v1/compat-api/settings", headers=HEADERS,
+                       json={"default_engine": engine}).status_code == 422
+    # an older version saved one as the default
+    compat_api.save({**compat_api.load(), "default_engine": "codex"})
+    assert compat_api.load()["default_engine"] == "auto"
+    # Auto and its backups leave them out too, chats inside the app keep them
+    for p in cli.CLI_PROVIDERS.values():
+        monkeypatch.setattr(p, "available", lambda: True)
+    import asyncio
+    inside, for_app = (asyncio.run(gw.availability(x))[0] for x in (False, True))
+    assert inside["codex"] and not any(for_app[p] for p in cli.CLI_PROVIDERS)
+
+
+def test_gateway_refuses_subscription_cli_for_other_apps():
+    import asyncio
+
+    from fastapi import HTTPException
+    from app.services import ai_gateway as gw
+    body = gw.ChatRequest(provider="claude_code", for_app=True, messages=[{"role": "user", "content": "x"}])
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(gw.chat(body))
+    assert e.value.status_code == 403

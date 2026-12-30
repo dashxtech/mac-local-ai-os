@@ -65,7 +65,7 @@ export function AutomationsPage() {
     const [a, w, p] = await Promise.allSettled([call('/agents'), call('/workflows'), call('/ai/providers')])
     if (a.status === 'fulfilled') setAgents(a.value.agents ?? [])
     if (w.status === 'fulfilled') setWorkflows(w.value.workflows ?? [])
-    if (p.status === 'fulfilled') setProviders(p.value.providers ?? [])
+    if (p.status === 'fulfilled') setProviders((p.value.providers ?? []).filter((x: Obj) => !x.chat_only))
   }, [])
   usePoll(extras, 120000)
 

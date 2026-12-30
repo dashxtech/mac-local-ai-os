@@ -1,9 +1,12 @@
 """Engines that were removed from the app, and what replaces them.
 
 Gemini CLI was removed: Google moved personal accounts to Antigravity CLI. Saved
-settings that still name it move to Antigravity when that is installed. When it is
-not, chats and rules go back to Auto, and an agent keeps the old name as "no engine
-chosen": its runs say so, use its backup engine, and the Agents page asks for a new one.
+chat settings that still name it move to Antigravity when that is installed, else
+back to Auto. An agent keeps the old name as "no engine chosen": its runs say so, use
+its backup engine, and the Agents page asks for a new one.
+
+Antigravity answers in chats only (see chat_only in cli.py), so agents that used it
+move to their first backup engine or to the local model.
 """
 import json
 import logging
@@ -16,7 +19,7 @@ OLD = "gemini_cli"
 NEW = "antigravity"
 NAMES = {OLD: "Gemini CLI"}
 NOTE = ("Gemini CLI was removed from Mac Local AI OS, so no engine is chosen here. "
-        "Pick another engine, or install Antigravity CLI on the Connections page.")
+        "Pick another engine.")
 
 # settings file -> what an old engine becomes without Antigravity:
 # "auto", DROP (remove the list entry) or KEEP (the run explains it)
@@ -37,15 +40,6 @@ def replacement():
     if OLD in policies.load().blocked_providers:
         return None
     return NEW if CLI_PROVIDERS[NEW].path() else None
-
-
-def current(opt):
-    """{"provider", "model"} with a removed engine swapped for its replacement.
-    Gemini CLI model names mean nothing to Antigravity, so its default is used."""
-    if opt.get("provider") != OLD:
-        return opt
-    new = replacement()
-    return {"provider": new, "model": None} if new else opt
 
 
 def _swap(obj, new, unset):
@@ -85,7 +79,8 @@ def _migrate_files(new):
             if f'"{OLD}"' not in text:
                 continue
             data = json.loads(text)
-            fixed = _swap(data, new, unset)
+            # automations are not chats, so they do not move to Antigravity
+            fixed = _swap(data, None if name == "automations.json" else new, unset)
             if fixed == data:
                 continue
             tmp = path.with_suffix(".tmp")
@@ -100,24 +95,45 @@ def _migrate_files(new):
     return changed
 
 
-def _migrate_agents(new):
-    """-> (names moved to Antigravity, names left without an engine)"""
+def _migrate_agents():
+    """-> names left without an engine"""
     from app.agents import store
-    moved, unset = [], []
+    unset = []
     for a in store.list_agents():
-        fields = {}
         if a.get("provider") == OLD:
-            if new:
-                fields.update(provider=new, model=None)
-                moved.append(a["name"])
-            else:
-                unset.append(a["name"])
+            unset.append(a["name"])
         backups = a.get("fallbacks") or []
         if any(isinstance(f, dict) and f.get("provider") == OLD for f in backups):
-            fields["fallbacks"] = _swap(backups, new, DROP)
+            store.save_agent({"id": a["id"], "fallbacks": _swap(backups, None, DROP)})
+    return unset
+
+
+def move_chat_only():
+    """Agents on an engine that may only chat move to their first backup, else to the
+    local model. -> names of the agents that moved"""
+    from app.agents import llm, store
+    moved = []
+    for a in store.list_agents():
+        saved = [f for f in a.get("fallbacks") or [] if isinstance(f, dict) and f.get("provider")]
+        backups = [f for f in saved if not llm.chat_only(f["provider"])]
+        fields = {}
+        if llm.chat_only(a.get("provider")):
+            first = backups.pop(0) if backups else {"provider": llm.local_default()}
+            fields.update(provider=first["provider"], model=first.get("model") or None, fallbacks=backups)
+            moved.append(a["name"])
+        elif len(backups) < len(saved):
+            fields["fallbacks"] = backups
         if fields:
             store.save_agent({"id": a["id"], **fields})
-    return moved, unset
+    if moved:
+        from app.services import audit_log
+        from app.workflows.notify import notify
+        audit_log.record("engine.chat_only", {"agents": moved})
+        notify("Antigravity now answers in chats only",
+               "Google's terms may not allow it as the model behind agents. These agents moved to their backup engine or "
+               "your local model: " + ", ".join(moved) + ". You can choose another engine on the Agents page.",
+               "warning", "system", "agents")
+    return moved
 
 
 def _needed():
@@ -135,13 +151,11 @@ def _needed():
     return False
 
 
-def _tell(moved, unset, files):
+def _tell(unset, files):
     """One notification per change; the same open question is not repeated at every start."""
     from app.workflows import store as wf
     from app.workflows.notify import notify
     parts = []
-    if moved:
-        parts.append("Moved to Antigravity CLI: " + ", ".join(moved) + ".")
     if unset:
         parts.append("These agents need a new engine (until then a backup or your local model answers): "
                      + ", ".join(unset) + ".")
@@ -155,14 +169,15 @@ def _tell(moved, unset, files):
 
 def migrate():
     """Runs at every start and after a settings import; does nothing once all is moved."""
+    move_chat_only()
     if not _needed():
         return None
     new = replacement()
     files = _migrate_files(new)
-    moved, unset = _migrate_agents(new)
-    if moved or files:
+    unset = _migrate_agents()
+    if files:
         from app.services import audit_log
-        audit_log.record("engine.retired", {"engine": OLD, "replacement": new, "agents": moved,
+        audit_log.record("engine.retired", {"engine": OLD, "replacement": new,
                                             "without_engine": unset, "files": files})
-    _tell(moved, unset, files)
-    return {"replacement": new, "agents": moved, "without_engine": unset, "files": files}
+    _tell(unset, files)
+    return {"replacement": new, "without_engine": unset, "files": files}

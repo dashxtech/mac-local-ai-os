@@ -284,6 +284,37 @@ async def set_cli_path(cli_id: str, body: CliPathBody, principal=Depends(authori
     return await asyncio.to_thread(p.status)
 
 
+AGENTS_WARNING = ("Google's terms may not allow this. Your Antigravity account could be blocked. "
+                  "Use at your own risk.")
+
+
+class CliAgentsBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    allowed: bool
+    # the page showed AGENTS_WARNING and the user confirmed it
+    warning_accepted: bool = False
+
+
+@router.put("/cli/antigravity/agents")
+async def antigravity_agents(body: CliAgentsBody, principal=Depends(authorize)):
+    """Let agents, workflows and automations use Antigravity. Off by default: Google's
+    terms may not allow it, so it is the account holder's own choice."""
+    import asyncio
+
+    from app.providers import retired
+    from app.providers.cli import allow_antigravity_for_agents
+    if principal.get("role") != "admin":
+        raise HTTPException(403, "Only an admin can change this")
+    if body.allowed and not body.warning_accepted:
+        raise HTTPException(422, AGENTS_WARNING)
+    allow_antigravity_for_agents(body.allowed)
+    audit_log.record("cli.antigravity_agents", {
+        "allowed": body.allowed, "user": principal.get("name") or principal.get("user"),
+        **({"warning_accepted": AGENTS_WARNING} if body.allowed else {})})
+    moved = [] if body.allowed else retired.move_chat_only()
+    return {"moved": moved, "status": await asyncio.to_thread(_cli("antigravity").status)}
+
+
 @router.post("/cli/{cli_id}/test")
 async def cli_test(cli_id: str, principal=Depends(authorize)):
     """One real, tiny answer through the CLI: the only sure sign that the

@@ -182,6 +182,9 @@ class ChatRequest(BaseModel):
     # Introduce itself with the assistant's name (Settings > Assistant). The API
     # for other apps turns it off: those apps bring their own prompts.
     identity: bool = True
+    # Asked by the API for other apps: the subscription CLIs are left out, also as
+    # Auto choice and as backup.
+    for_app: bool = False
     # Talk mode: shorter web research (fewer pages) so the answer starts fast.
     voice: bool = False
     reasoning: Literal["auto", "none", "low", "medium", "high", "on", "off"] = "auto"
@@ -558,6 +561,7 @@ cli_locks = {pid: asyncio.Lock() for pid in CLI_PROVIDERS}
     dependencies=[Depends(management.authorize)],
 )
 async def providers():
+    from app.agents import llm as agent_llm
     try:
         models = await splash.models()
         available = True
@@ -579,6 +583,7 @@ async def providers():
             "name": provider.name,
             "local": False,
             "kind": "cli",
+            "chat_only": provider.chat_only,
             "available": provider.available(),
             "models": await provider.models(),
         })
@@ -596,6 +601,7 @@ async def providers():
             "local": provider.local,
             "kind": "connection",
             "type": provider.conn["type"],
+            "chat_only": agent_llm.chat_only(provider.id),
             "available": provider.available() and bool(models),
             "default_model": provider.conn.get("default_model"),
             "models": models,
@@ -611,9 +617,20 @@ async def providers():
     return {"providers": result, "local_only": rules.local_only}
 
 
-async def availability():
+def subscription_cli(provider_id):
+    """A command-line AI tool signed in with somebody's own plan: the four built in
+    ones and any added by hand. Their terms do not let the plan serve other apps."""
+    if provider_id in CLI_PROVIDERS:
+        return True
+    if not str(provider_id or "").startswith("conn:"):
+        return False
+    return (connection_store.find(provider_id[5:]) or {}).get("type") == "cli"
+
+
+async def availability(for_app=False):
     """Which engines can take a chat right now (reachable, installed and
-    allowed by the security policy), plus display names."""
+    allowed by the security policy), plus display names. for_app: only those
+    that may answer the API for other apps."""
     rules = policies.load()
     try:
         await splash.models()
@@ -637,6 +654,8 @@ async def availability():
         local = pid == "splash" or pid in local_fallbacks
         if not policies.allowed(pid, local, rules)[0]:
             available[pid] = False
+        if for_app and subscription_cli(pid):
+            available[pid] = False
     return available, local_fallbacks, cloud_ids, names
 
 
@@ -653,8 +672,8 @@ async def new_ask(body):
     return ask
 
 
-async def route_info(text, deep=False, ask=None):
-    available, local_fallbacks, cloud_ids, names = await availability()
+async def route_info(text, deep=False, ask=None, for_app=False):
+    available, local_fallbacks, cloud_ids, names = await availability(for_app)
     return routing.explain(text, available, local_fallbacks, names=names,
                            cloud_ids=cloud_ids, deep=deep, ask=ask)
 
@@ -765,8 +784,12 @@ async def chat(body: ChatRequest):
             body.conversation_id
         )
 
+    if body.for_app and subscription_cli(body.provider):
+        raise HTTPException(403, f"{provider_label(body.provider)} runs on your own subscription and answers only inside "
+                                 "Mac Local AI OS, not through the API for other apps.")
+
     if body.provider == "auto":
-        info = await route_info(prompt_text, ask=await new_ask(body))
+        info = await route_info(prompt_text, ask=await new_ask(body), for_app=body.for_app)
         if info["chosen"] is None:
             raise HTTPException(503, "No suitable provider available")
         routing.log_decision(info, "ask")
@@ -784,7 +807,7 @@ async def chat(body: ChatRequest):
         from app.agents import llm as agent_llm
         out = agent_llm.is_out(body.provider)
         if out:
-            avail = (await availability())[0]
+            avail = (await availability(body.for_app))[0]
             nxt = chat_backups.chain(body.provider, body.model, route.explain if route else None, avail)
             if nxt:
                 switch_info = {
@@ -1461,7 +1484,7 @@ async def chat(body: ChatRequest):
                         if backups_left is None:
                             backups_left = chat_backups.chain(
                                 body.provider, body.model, route.explain if route else None,
-                                (await availability())[0])
+                                (await availability(body.for_app))[0])
                         opened = None
                         while backups_left and opened is None:
                             cand = backups_left.pop(0)

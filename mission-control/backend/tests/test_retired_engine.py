@@ -45,11 +45,11 @@ def read(folder, name):
     return json.loads((folder / name).read_text())
 
 
-def test_everything_moves_to_antigravity(old_setup, monkeypatch):
+def test_chats_move_to_antigravity_agents_do_not(old_setup, monkeypatch):
     d, told = old_setup
     monkeypatch.setattr(cli.antigravity, "path", lambda: "/bin/agy")
     out = retired.migrate()
-    assert out["replacement"] == "antigravity" and out["agents"] == ["Main"] and out["without_engine"] == []
+    assert out["replacement"] == "antigravity" and out["without_engine"] == ["Main"]
     t = read(d, "telegram.json")
     assert t["engine"] == "antigravity" and [u["engine"] for u in t["allowed"]] == ["antigravity", None] and t["token"] == "t"
     assert read(d, "router-settings.json")["preferences"] == {"code": "antigravity", "chat": "splash"}
@@ -58,12 +58,10 @@ def test_everything_moves_to_antigravity(old_setup, monkeypatch):
     assert [b["provider"] for b in read(d, "chat-backups.json")["backups"]] == ["antigravity", "codex"]
     assert read(d, "budgets.json")[0]["target"] == "antigravity"      # the limit follows the engine
     step = read(d, "automations.json")["automations"][0]["do"][0]
-    assert step == {"type": "ask_ai", "provider": "antigravity", "model": None, "prompt": "explain gemini_cli"}
-    a = store.get_agent("main")
-    assert a["provider"] == "antigravity" and a["model"] is None
-    assert [f["provider"] for f in store.get_agent("backup")["fallbacks"]] == ["antigravity", "splash"]
-    assert len(told) == 1 and "Main" in told[0][0] and told[0][1] == "info"
-    assert retired.migrate() is None and len(told) == 1
+    assert step["provider"] == "gemini_cli"      # the run explains it
+    assert store.get_agent("main")["provider"] == "gemini_cli"
+    assert [f["provider"] for f in store.get_agent("backup")["fallbacks"]] == ["splash"]
+    assert len(told) == 1 and "Main" in told[0][0] and told[0][1] == "warning"
 
 
 def test_without_antigravity_engine_is_unset_with_a_note(old_setup, monkeypatch):
@@ -79,17 +77,41 @@ def test_without_antigravity_engine_is_unset_with_a_note(old_setup, monkeypatch)
     assert "need a new engine" in told[0][0] and told[0][1] == "warning"
     with pytest.raises(llm.LLMError, match="Gemini CLI was removed"):
         asyncio.run(llm.complete({"id": "workflow:1", "provider": "gemini_cli"}, [{"role": "user", "content": "x"}], {}))
-    # Antigravity installed later: the agent moves at the next start
-    monkeypatch.setattr(cli.antigravity, "path", lambda: "/bin/agy")
-    retired.migrate()
-    assert store.get_agent("main")["provider"] == "antigravity"
 
 
-def test_old_workflow_step_runs_on_antigravity(monkeypatch):
-    monkeypatch.setattr(cli.antigravity, "path", lambda: "/bin/agy")
-    monkeypatch.setattr(policies, "load", lambda: policies.Policies())
-    assert llm.chain({"id": "workflow:1", "provider": "gemini_cli", "model": "gemini-2.5-pro"}) == [
-        {"provider": "antigravity", "model": None}]
+def test_agents_on_antigravity_move_to_backup_or_local(old_setup):
+    _, told = old_setup
+    store.save_agent({"id": "main", "provider": "splash", "model": None})
+    store.save_agent({"id": "r", "name": "Research", "provider": "antigravity", "model": "gemini-x"})
+    store.save_agent({"id": "s", "name": "Sys", "provider": "antigravity", "model": None,
+                      "fallbacks": [{"provider": "antigravity", "model": "y"}, {"provider": "codex", "model": "x"},
+                                    {"provider": "splash", "model": None}]})
+    store.save_agent({"id": "c", "name": "Coder", "provider": "codex", "model": "x",
+                      "fallbacks": [{"provider": "antigravity", "model": None}]})
+    assert sorted(retired.move_chat_only()) == ["Research", "Sys"]
+    r, s, c = (store.get_agent(x) for x in "rsc")
+    assert (r["provider"], r["model"]) == ("splash", None)
+    assert (s["provider"], s["model"]) == ("codex", "x") and [f["provider"] for f in s["fallbacks"]] == ["splash"]
+    assert c["provider"] == "codex" and c["fallbacks"] == []
+    assert len(told) == 1 and retired.move_chat_only() == [] and len(told) == 1
+
+
+def test_antigravity_for_agents_is_off_unless_the_file_says_so(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli, "CLI_SETTINGS", tmp_path / "cli-settings.json")
+    assert llm.chat_only("antigravity") and not llm.chat_only("codex")
+    cli.CLI_SETTINGS.write_text('{"antigravity_for_agents": true}')
+    assert not llm.chat_only("antigravity")
+    assert llm.resolve("antigravity")[0] is cli.antigravity
+
+
+def test_antigravity_never_runs_an_agent_step(monkeypatch):
+    async def never(*a, **k):
+        raise AssertionError("the CLI was started")
+        yield
+    monkeypatch.setattr(cli.antigravity, "stream", never)
+    assert llm.problem_kind(llm.CHAT_ONLY_NOTE) is None      # must not switch it off for chats
+    with pytest.raises(llm.LLMError, match="chats only"):
+        asyncio.run(llm._complete({"id": "workflow:1", "provider": "antigravity"}, [{"role": "user", "content": "x"}], {}))
 
 
 def test_a_block_on_gemini_cli_is_not_worked_around(monkeypatch):

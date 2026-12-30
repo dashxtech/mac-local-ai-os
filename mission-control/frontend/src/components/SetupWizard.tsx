@@ -177,7 +177,7 @@ export function SetupWizard() {
       </div>}
 
       {step === 3 && <div className="mt-5 space-y-4">
-        <p className="text-slate-300">Optional: use the AI subscriptions you already pay for. They run through their official apps and your own sign-in; no API keys are stored here.</p>
+        <p className="text-slate-300">Optional: use the AI subscriptions you already pay for. They run through their official apps and your own sign-in; no API keys are stored here. You use your own subscription, for yourself, under the provider's terms and limits.</p>
         <div className="grid gap-2 sm:grid-cols-3">
           {s.clis.map(c => <div key={c.id} className="rounded-xl border border-slate-800 p-3">
             <div className="font-semibold text-white">{c.name}</div>

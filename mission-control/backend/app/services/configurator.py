@@ -201,7 +201,9 @@ def catalog():
     ]
     provs = _providers()
     try:
+        from app.agents import llm as agent_llm
         from app.agents import store as astore
+        agent_provs = {pid: name for pid, name in provs.items() if not agent_llm.chat_only(pid)}
         for a in astore.list_agents():
             aid = a["id"]
 
@@ -219,7 +221,7 @@ def catalog():
                 S(f"agent.{aid}.enabled", f"Agent {a['name']}: on", "Agents", "bool",
                   (lambda aid=aid: bool((astore.get_agent(aid) or {}).get("enabled")), set_field("enabled"))),
                 S(f"agent.{aid}.provider", f"Agent {a['name']}: engine", "Agents", "choice",
-                  (get_field("provider"), set_field("provider")), provs),
+                  (get_field("provider"), set_field("provider")), agent_provs),
                 S(f"agent.{aid}.model", f"Agent {a['name']}: model name", "Agents", "text",
                   (get_field("model"), set_field("model"))),
             ]
