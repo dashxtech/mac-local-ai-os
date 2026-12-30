@@ -101,4 +101,4 @@
 - https://www.webscrapingapi.com/python-headless-browser (search snippet only)
 
 ---
-Made with Mac Local AI OS by DashX · free and open source · https://dashxtech.com
+Made with Mac Local AI OS by DashX · free, source code on GitHub · https://dashxtech.com

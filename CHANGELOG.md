@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- New licence: Functional Source License 1.1 (FSL-1.1-MIT) instead of MIT. Using the app stays free, also at work; selling it as a competing product is not allowed, and each version becomes MIT after two years. Versions 1.0.0 to 1.0.2 stay MIT.
+- The footer of exported reports says "free, source code on GitHub".
+
 ## 1.0.2
 - Starter models are the current ones: Qwen4, Muse Glimmer 1.5, Gemma 4 and Qwen3.5. For Splash the app names a model that fits this Mac. Qwen4 comes first wherever it fits, and each suggestion has an uncensored version as a second choice. The README has a table for Splash and one for Ollama.
 

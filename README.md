@@ -227,4 +227,15 @@ sign-in: Mac Local AI OS never reads their sessions or works around plan limits.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Made by [DashX](https://dashxtech.com/?utm_source=github&utm_medium=readme&utm_campaign=mac-local-ai-os).
+[Functional Source License 1.1 with MIT future licence](LICENSE) (FSL-1.1-MIT). In short:
+
+* **Free to use**, at home and at work. You can read the code, change it and share it, and set it up for
+  your clients as a paid service.
+* **Not allowed:** offering it, or a changed copy, to others as a commercial product or service that
+  competes with Mac Local AI OS.
+* **Each version becomes MIT** two years after its release.
+
+The LICENSE file is what counts; this is only a summary. Versions 1.0.0 to 1.0.2 were released under
+the MIT licence and stay under it. Models, engines and add-ons you download have their own licences.
+
+Made by [DashX](https://dashxtech.com/?utm_source=github&utm_medium=readme&utm_campaign=mac-local-ai-os).

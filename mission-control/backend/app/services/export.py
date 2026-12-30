@@ -35,7 +35,7 @@ BRAND = {
     "url": "https://dashxtech.com",
     "site": "dashxtech.com",
 }
-GENERATED = "Made with Mac Local AI OS by DashX · free and open source"
+GENERATED = "Made with Mac Local AI OS by DashX · free, source code on GitHub"
 ABOUT_TITLE = "About DashX"
 ABOUT = ("DashX Technologies builds one platform for small and mid-size IT teams and MSPs: monitoring for "
          "servers, PCs and network gear, patch management with CVE tracking, and secure access without a VPN "

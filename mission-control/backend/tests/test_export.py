@@ -74,7 +74,7 @@ def test_api_word_html_and_pdf_without_browser(monkeypatch):
     assert "Ask%20CVE%20test%20-%20Mac%20Local%20AI%20OS.docx" in r.headers["content-disposition"]
     page = c.post("/api/v1/export", headers=HEADERS, json={"format": "html", "title": "T", "markdown": SOURCED}).text
     assert "dashxtech.com" in page and "<table>" in page and "<script>" not in page
-    assert "Made with Mac Local AI OS by DashX · free and open source" in page
+    assert "Made with Mac Local AI OS by DashX · free, source code on GitHub" in page
     monkeypatch.setattr(browser, "available", lambda: False)
     r = c.post("/api/v1/export", headers=HEADERS, json={"format": "pdf", "title": "T", "markdown": MD})
     assert r.status_code == 503 and "Chrome" in r.json()["detail"]
