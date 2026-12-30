@@ -1,23 +1,35 @@
-# Signed releases: push a tag like v1.0.0. The workflow runs the tests, packs the
-# source, writes SHA256SUMS and signs both with GitHub artifact attestations
-# (Sigstore). Check a download with:
+# Adds the source archive of a version to its release: runs the tests, packs the source,
+# writes SHA256SUMS and signs both with GitHub artifact attestations (Sigstore).
+# The title, the notes and the .dmg of the release are never touched.
+# Starts when a version tag is published, or by hand for a tag that exists.
+# Check a download with:
 #   gh attestation verify mac-local-ai-os-v1.0.0.tar.gz --repo <owner>/<repo>
 name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing version tag, for example v1.0.1"
+        required: true
 
 permissions:
   contents: write
   id-token: write
   attestations: write
 
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
 jobs:
   release:
-    runs-on: macos-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -27,7 +39,6 @@ jobs:
       - name: Backend tests
         working-directory: mission-control/backend
         env:
-          # GitHub's Macs have no normal desktop session, so Chrome cannot be opened as an app there
           LOCAL_AI_BROWSER_DIRECT: "1"
         run: |
           python -m venv .venv
@@ -38,15 +49,16 @@ jobs:
         run: npm ci --no-audit --no-fund && npm run build
       - name: Pack
         run: |
-          name="mac-local-ai-os-${GITHUB_REF_NAME}"
+          name="mac-local-ai-os-$TAG"
           mkdir -p out
-          git archive --format=tar.gz --prefix="$name/" -o "out/$name.tar.gz" "$GITHUB_REF_NAME"
-          (cd out && shasum -a 256 *.tar.gz > SHA256SUMS)
+          git archive --format=tar.gz --prefix="$name/" -o "out/$name.tar.gz" HEAD
+          (cd out && sha256sum *.tar.gz > SHA256SUMS)
       - uses: actions/attest@v4
         with:
           subject-path: "out/*"
-      - uses: softprops/action-gh-release@v3
-        with:
-          files: out/*
-          name: Mac Local AI OS by DashX ${{ github.ref_name }}
-          generate_release_notes: true
+      - name: Add to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" >/dev/null || gh release create "$TAG" --draft --verify-tag --title "Mac Local AI OS ${TAG#v}" --notes ""
+          gh release upload "$TAG" out/* --clobber

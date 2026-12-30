@@ -1,0 +1,36 @@
+# The same tests on a real Mac, plus the parts only a Mac can check. For pull requests,
+# and by hand before a release (Actions > macOS > Run workflow). Not on every push:
+# GitHub has few free Macs, and a run that never gets one is reported as failed.
+name: macOS
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Mac app launcher and scripts
+        run: |
+          swiftc -typecheck -target arm64-apple-macos14.0 -swift-version 5 packaging/macos/launcher/main.swift
+          plutil -lint packaging/macos/launcher/Info.plist
+          for f in install.sh packaging/macos/build-dmg.sh mission-control/scripts/laios mission-control/scripts/*.sh; do
+            case "$(head -1 "$f")" in *zsh*) zsh -n "$f" ;; *) bash -n "$f" ;; esac
+          done
+      - name: Backend tests
+        working-directory: mission-control/backend
+        env:
+          # GitHub's Macs have no normal desktop session, so Chrome cannot be opened as an app there
+          LOCAL_AI_BROWSER_DIRECT: "1"
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -q -r requirements.lock
+          .venv/bin/python -m pytest -v -p no:warnings -o faulthandler_timeout=180 -o faulthandler_exit_on_timeout=true tests --ignore=tests/test_api.py

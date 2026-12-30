@@ -1,13 +1,19 @@
+# Runs on every push to main and on pull requests, on Linux machines: they are always
+# available. What needs a real Mac is in macos.yml.
 name: Tests
 on:
   push:
-    branches: [main]
+    branches: [main, "ci/**"]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
-    runs-on: macos-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -19,7 +25,6 @@ jobs:
       - name: Backend tests
         working-directory: mission-control/backend
         env:
-          # GitHub's Macs have no normal desktop session, so Chrome cannot be opened as an app there
           LOCAL_AI_BROWSER_DIRECT: "1"
         run: |
           python -m venv .venv
