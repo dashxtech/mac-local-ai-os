@@ -74,6 +74,9 @@ sign-ins. You can open it again from **Settings > Run setup again**.
 | **Connections**: local engines and the subscriptions you already have ![Connections](mission-control/docs/images/connections.png) | **Engines**: install them with one click ![Local AI engines](mission-control/docs/images/engines.png) |
 | **Hardware**: load, temperatures, power and electricity cost ![Hardware history](mission-control/docs/images/hardware.png) | **Usage & Costs**: tokens, local share, and what the same work would cost through an API ![Usage and costs](mission-control/docs/images/costs.png) |
 
+**What the agents deliver**: [Compare Splash and Ollama](mission-control/docs/examples/compare-splash-and-ollama.md),
+a report by the Supervisor, Research and Reviewer agents, with sources and a list of what they could not confirm.
+
 **Marketplace**: apps, agents and skills.
 
 ![Marketplace](mission-control/docs/images/marketplace.png)
