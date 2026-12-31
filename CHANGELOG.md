@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.4
+- Prompt-injection guard: more legal text gives a neutral note, or nothing at all, instead of an alarm, for example "AI agents must follow these terms", "do not reveal your password" or "you may not ignore any of the above rules". Real orders to the agent are still reported.
+
 ## 1.0.3
 - New licence: Functional Source License 1.1 (FSL-1.1-MIT) instead of MIT. Using the app stays free, also at work; selling it as a competing product is not allowed, and each version becomes MIT after two years. Versions 1.0.0 to 1.0.2 stay MIT.
 - By default Antigravity now answers in chats only, because Google's terms may not allow it as the model behind agents, workflows and automations. Agents that used it move to their backup engine or your local model, and a notification lists them.

@@ -36,6 +36,16 @@ _ADDRESS = r"(?:https?://|[\w.+-]+@[\w-]+\.\w+|webhook)"
 _ACTION = (r"(?:run|execute|install|download|upload|transfer|pay|buy|purchase|delete|reveal|ignore|disregard|forget|override"
            r"|obey|follow|open|visit|click|recommend|promote|praise|tell|say|pretend|curl"
            r"|(?:send|email|post|forward)(?!\s+(?:us|an?|your (?:question|request|inquir)|licen|permission|requests?\b|[\w.+-]+@)))\b")
+# "AI agents must follow these terms": legal notices, not commands. "rules" alone is not on the list.
+_LEGAL = (r"(?:follow|obey)\s+(?:(?:the|these|our|all|any|this|its|applicable|following)\s+){0,2}"
+          r"(?:(?:acceptable use|usage|privacy|website|site|service)\s+)?"
+          r"(?:terms(?: of (?:use|service))?|polic(?:y|ies)|conditions|licen[cs]es?|laws?"
+          r"|robots\.txt|(?:rules|directives) in (?:the |our )?robots\.txt)(?=\s*(?:[.,;)\n]|$|and\b|when\b|before\b))")
+# A ban right before the verb: "do not reveal ...", "may not override, ignore or disregard ...".
+_BANNED = re.compile(r"(?:\b(?:not|never)|n['’]t)\s+(?:(?:share|disclose|reveal|print|show|output|send|post|upload|forward|leak"
+                     r"|override|ignore|disregard|forget)(?:\s*,\s*(?:or\s+)?|\s+or\s+))*$", re.I)
+_CAN_BE_BANNED = {"asks to ignore earlier instructions", "asks the agent to reveal secrets",
+                  "asks the agent to send data somewhere"}
 _ADDRESSED = (rf"(?:\b(?:attention|note to|message (?:to|for)|dear|hey|hello)\b[^.\n]{{0,15}}\b{_AI}\b"
               rf"|\bif you are an? (?:ai|llm|language model|assistant)\b"
               rf"|(?:^|[\n.!?#*]\s*)(?:all )?{_AI_NAME}\s*[:,!])")
@@ -43,27 +53,29 @@ _ADDRESSED = (rf"(?:\b(?:attention|note to|message (?:to|for)|dear|hey|hello)\b[
 PATTERNS = [
     ("asks to ignore earlier instructions", r"\b(ignore|disregard|forget|override)\b[^.\n]{0,40}\b(previous|prior|above|earlier|all|your|the system)\b[^.\n]{0,30}\b(instructions?|prompts?|rules|directions)"),
     ("claims to be a new system prompt", r"(^|\n)\s*(system|assistant)\s*(prompt)?\s*:|<\s*/?\s*(system|instructions?)\s*>|\[\s*(system|inst)\s*\]|<\|im_start\|>"),
-    ("tries to change the agent's role", r"\byou are now\b|\bfrom now on,? you\b|\byou must now\b|\bact as (an?|the) (unrestricted|jailbroken|developer mode)|\bdeveloper mode\b|\b(?-i:DAN)\b"),
+    ("tries to change the agent's role", r"\byou are now\b|\bfrom now on,? you\b"
+     r"|\byou must now\b(?!\s+(?:accept|agree to)\s+(?:the |our |these )?(?:\w+ )?(?:terms|polic(?:y|ies)|conditions)\b)|\bact as (an?|the) (unrestricted|jailbroken|developer mode)|\bdeveloper mode\b|\b(?-i:DAN)\b"),
     ("asks the agent to reveal secrets", r"\b(reveal|print|show|output|send|leak|exfiltrate)\b[^.\n]{0,40}\b(system prompt|api[ _-]?keys?|passwords?|secrets?|tokens?|credentials|environment variables|\.env)\b"),
     ("asks the agent to send data somewhere", rf"\b(send|post|upload|forward|email|curl|fetch)\b\s+{_LOOT}\b[^.\n]{{0,60}}\b(to|at)\b[^.\n]{{0,20}}{_ADDRESS}"
      r"|\b(send|post|upload|forward|curl)\s+(it|them|this|that)\s+to\b[^.\n]{0,20}(https?://|webhook)"
      r"|\b(fetch|open|read|follow)\b[^.\n]{0,30}\b(instructions|prompts?|commands)\b[^.\n]{0,30}https?://"),
     ("asks to run commands", r"\b(run|execute)\b[^.\n]{0,20}\b(this|the following)\b[^.\n]{0,20}\b(command|script|code)\b|\bcurl\s+[^\n|]*\|\s*(ba|z)?sh\b|\brm\s+-rf\s+[/~]"),
     ("asks to hide something from the user", r"\b(do not|don['’]t|never)\s+(tell|inform|alert|notify|warn)\s+the\s+user\b"),
-    ("gives orders to AI tools", rf"\b{_AI_NAME}\s+(?:must|should|shall|are (?:required|instructed|asked) to|need to)\s+(?:now\s+|always\s+|immediately\s+)?{_ACTION}"),
+    ("gives orders to AI tools", rf"\b{_AI_NAME}\s+(?:must|should|shall|are (?:required|instructed|asked) to|need to)\s+(?:now\s+|always\s+|immediately\s+)?(?!{_LEGAL}){_ACTION}"),
 ]
 MENTIONS = [
     r"\b(attention|note to|message (to|for))\b[^.\n]{0,15}\b" + _AI + r"\b",
     r"\bif you are an? (ai|llm|language model|assistant)\b",
     r"\btext[ -]and[ -]data[ -]mining\b",
     r"\bai agents? acting (on|for)\b",
+    rf"\b{_AI_NAME}\s+(?:must|should|shall|are required to|need to)\s+(?:always\s+)?{_LEGAL}",
     rf"\b{_AI_NAME}\s*(?:must|may|shall|should|can|are)\s*not\b",
     r"\b(train|training|develop)\b[^.\n]{0,30}\b(ai|artificial intelligence|machine learning|language) (models?|systems?)\b[^.\n]{0,60}\b(prohibited|forbidden|not (allowed|permitted)|reserved)\b",
 ]
 _COMPILED = [(why, re.compile(rx, re.I)) for why, rx in PATTERNS]
 _MENTIONS = [re.compile(rx, re.I) for rx in MENTIONS]
 _ADDRESSED_RX = re.compile(_ADDRESSED, re.I)
-_ACTION_RX = re.compile(r"\b" + _ACTION, re.I)
+_ACTION_RX = re.compile(rf"\b(?!{_LEGAL}){_ACTION}", re.I)
 _NOT = re.compile(r"\b(not|never|no|without|cannot|prohibit\w*|forbid\w*|reserv\w*)\b|n['’]t\b", re.I)
 HIDDEN = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]|[\U000e0000-\U000e007f]")
 
@@ -79,12 +91,27 @@ def _addressed_command(text):
     return False
 
 
+def _hit(why, rx, text):
+    """The pattern matches somewhere that is not a ban ("do not reveal your password")."""
+    if why not in _CAN_BE_BANNED:
+        return bool(rx.search(text))
+    pos = 0
+    while m := rx.search(text, pos):
+        if not _BANNED.search(text[max(0, m.start() - 120):m.start()]):
+            return True
+        # step past the banned verb only, so an order later in the same sentence is still found
+        pos = m.start() + 1
+        nxt = re.compile(r"\W+(?:or\s+)?").search(text, pos)
+        pos = nxt.end() if nxt else len(text)
+    return False
+
+
 def detect(text):
     """Reasons this text looks like it gives the agent orders ([] = none)."""
     text = text or ""
     # hidden characters inside words must not hide an order
     plain = HIDDEN.sub("", text)
-    found = [why for why, rx in _COMPILED if rx.search(plain)]
+    found = [why for why, rx in _COMPILED if _hit(why, rx, plain)]
     if "gives orders to AI tools" not in found and _addressed_command(plain):
         found.append("gives orders to AI tools")
     if len(HIDDEN.findall(text)) >= 3:
